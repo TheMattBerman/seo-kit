@@ -1,257 +1,196 @@
-# SEO Kit for OpenClaw
+# SEO Kit
 
-An AI agent that finds keywords, writes content, builds backlinks, monitors rankings, and self-improves. Four skills that chain into a compounding loop.
+**An AI agent that finds keywords, writes sourced content, builds backlinks, monitors rankings, and self-improves. Six skills that chain into a compounding weekly loop.**
+
+Plain `SKILL.md` skills plus bash scripts. Works with any agent that reads skills: Claude Code, Codex, and others.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Agent Skills](https://img.shields.io/badge/Agent-Skills-blue)](#quick-start)
+[![evals](https://github.com/TheMattBerman/seo-kit/actions/workflows/evals.yml/badge.svg)](https://github.com/TheMattBerman/seo-kit/actions/workflows/evals.yml)
 
 **Built by [Matt Berman](https://x.com/TheMattBerman) / [Big Players](https://bigplayers.co)**
 
 ---
 
-## What This Does
+## What It Does
 
 Most people know what to do for SEO. Nobody does it consistently.
 
 This agent does:
 
 1. **Discovers** keyword opportunities from your actual Google Search Console data
-2. **Writes** psychology-driven content in your brand voice (not generic AI slop)
-3. **Builds links** through competitor mining, unlinked mentions, and broken link outreach
-4. **Monitors** rankings weekly and flags what's climbing or dropping
-5. **Checks health** with PageSpeed audits, crawl checks, and image optimization
-6. **Repeats** automatically, getting smarter about your brand every week
+2. **Writes** psychology-driven content in your brand voice, with every number traced to a source
+3. **Builds links** through competitor mining, unlinked mentions and broken link outreach
+4. **Monitors** rankings weekly: what's climbing, dropping, lost, or cannibalizing another page
+5. **Checks health** with PageSpeed, crawl and image audits
+6. **Repeats**, getting sharper about your brand every week
 
 The loop is the point. Each cycle feeds the next one.
 
+Writing is done by your agent's own model. The kit makes no LLM API calls and needs no LLM API key.
+
 ---
 
-## The Four Skills
+## The Six Skills
 
-### skills/seo-agent — Discovery + Monitoring
-
-The brain that finds opportunities and tracks progress.
+### skills/seo-agent: Discovery + Monitoring
 
 | Script | What It Does |
 |--------|-------------|
-| `seo-discover.sh` | Finds strike zone keywords (positions 5-20) from GSC + DataForSEO |
-| `seo-monitor.sh` | Weekly ranking snapshots, flags climbers and droppers |
+| `seo-discover.sh` | Strike-zone keywords (positions 5-20) from GSC, expanded with DataForSEO |
+| `seo-monitor.sh` | Two-window GSC comparison: climbers, droppers, new, lost, cannibalization |
 | `seo-compete.sh` | Competitor gap analysis: keywords they rank for that you don't |
 
-### skills/seo-forge — Content Engine
+### skills/seo-forge: Content Engine
 
-The writer that sounds like you, not like ChatGPT.
-
-| Script | What It Does |
-|--------|-------------|
-| `seo-interview.sh` | 8 questions that build your brand voice and positioning |
-| `seo-research.sh` | SERP analysis, People Also Ask, search intent classification |
-| `seo-check.sh` | Validates your GSC and DataForSEO connections |
-
-**What makes it different:** Interview mode learns your voice. Weekly refinement keeps it current. Psychology frameworks make content convert, not just rank. Anti-AI-Overview strategy bakes in real experience markers.
-
-### skills/seo-links — Backlink Acquisition
-
-Content without links is a prayer. This skill finds link opportunities.
+The writer that sounds like you, not like a content mill.
 
 | Script | What It Does |
 |--------|-------------|
-| `link-mine.sh` | Mines competitor backlink profiles for targets |
-| `link-mentions.sh` | Finds unlinked brand mentions (easiest links to get) |
-| `link-broken.sh` | Finds broken links on resource pages, pitches your content |
-| `link-internal.sh` | Audits internal linking, finds orphan pages |
-| `link-prospect.sh` | Finds "best tools" and resource pages to get listed on |
+| `seo-interview.sh` | 10 questions that build your voice, positioning and facts ledger |
+| `seo-research.sh` | SERP, People Also Ask, volume, featured snippet and AI Overview presence |
+| `claims-check.sh` | Lints a draft: every number needs a source, no leftover placeholders |
+| `brand-status.sh` | Which mode to run: interview, refinement or ready |
 
-### skills/seo-images — AI Image Generation
+Interview mode learns your voice. Weekly refinement keeps it current. Psychology frameworks make content convert, not just rank. A bottom-of-funnel guide covers alternatives, review and "X vs Y" pages.
 
-Publication-quality images for your SEO content. No stock photos.
+### skills/seo-links: Backlink Opportunities
 
-| Style | What It Produces |
-|-------|-----------------|
-| `founder_editorial` | Cinematic portraits — Leica M11, A24 aesthetic, magazine quality |
-| `dark_data` | Dashboard stat cards — Bloomberg meets Stripe, bold metrics |
-| `product_lifestyle` | Editorial product photography — Phase One quality |
-| `social_card` | Typography-forward share cards — scroll-stopping at thumbnail |
-| `warm_lifestyle` | Bright aspirational lifestyle — Portra 400 film stock |
-| `cinematic_scene` | Movie-still narratives — ARRI Alexa, director references |
+| Script | What It Does |
+|--------|-------------|
+| `link-mine.sh` | Competitor backlinks, and domains that link to them but not to you |
+| `link-mentions.sh` | Pages that mention your brand without linking (checked, not guessed) |
+| `link-broken.sh` | Dead (404/410) links on resource pages in your niche |
+| `link-internal.sh` | Internal link audit: orphan and thin pages |
+| `link-prospect.sh` | "Best tools" and resource pages to get listed on |
 
-**21 presets** across 6 styles. **6 vertical routing maps** (SaaS, DTC, newsletter, agency, AI/tech, finance) that auto-select the right style for your content.
+### skills/seo-health: Technical SEO Monitoring
 
-Integrates with SEO Forge — after writing an article, it offers to generate hero images, inline visuals, and social share cards matched to your content's vertical.
+| Script | What It Does |
+|--------|-------------|
+| `health-speed.sh` | PageSpeed + Core Web Vitals (field and lab), labelled URL vs origin data |
+| `health-crawl.sh` | Broken pages, redirect chains, missing meta, noindex, mixed content |
+| `health-images.sh` | Missing alt/dimensions, lazy-loaded LCP image, heavy PNGs |
+
+### skills/seo-images: Article Images
+
+Hero images, social cards and data cards from six styles (`founder_editorial`, `dark_data`, `product_lifestyle`, `social_card`, `warm_lifestyle`, `cinematic_scene`), 21 presets, and vertical routing for SaaS, DTC, newsletter, agency, AI/tech and finance.
 
 ```bash
-# Quick generate
-bash skills/seo-images/scripts/generate.sh --style dark_data --preset revenue_card \
-  --headline '"$200M/Year"' --ratio 16:9 --output hero.png
-
-# Dry run (no API needed)
-bash skills/seo-images/scripts/generate.sh --style cinematic_scene --preset late_night_office \
-  --context "Founder building AI agents" --ratio 21:9 --dry-run
-
-# List all styles and presets
-bash skills/seo-images/scripts/generate.sh --list-styles
+skills/seo-images/scripts/generate.sh --style social_card --headline "AI Agent Guide" --dry-run   # free
+skills/seo-images/scripts/generate.sh --style social_card --headline "AI Agent Guide" --yes       # live
+skills/seo-images/scripts/generate.sh --list-styles
 ```
 
-Requires: `REPLICATE_API_TOKEN` (or `GOOGLE_AI_API_KEY` for Google AI Studio). See skill SKILL.md for setup.
+### skills/seo-checklist: Reference
 
-### skills/seo-health — Technical SEO Monitoring
-
-Rankings depend on a solid technical foundation.
-
-| Script | What It Does |
-|--------|-------------|
-| `health-speed.sh` | PageSpeed + Core Web Vitals (LCP, INP, CLS) |
-| `health-crawl.sh` | Broken links, missing meta tags, redirect chains, mixed content |
-| `health-images.sh` | Oversized images, missing alt text, wrong formats |
-
-### skills/seo-checklist — Reference
-
-Technical SEO reference covering meta tags, schema markup (Article, FAQ, HowTo), llms.txt, topical authority (hub-and-spoke), and Core Web Vitals thresholds.
+Meta tags, schema markup (Article always, FAQPage optional), topical authority (hub and spoke), Core Web Vitals targets, image rules, and optional llms.txt.
 
 ---
 
 ## Quick Start
 
-### Prerequisites
+### Requirements
 
-- [OpenClaw](https://github.com/openclaw/openclaw) installed and running
+- bash 3.2+ (the macOS default works), `curl`, `jq`, `python3` (stdlib only), `rsync` for the installer
+- An agent that reads skills (Claude Code, Codex, others)
 - Google Search Console access for your site
-- (Optional) [DataForSEO](https://dataforseo.com) API account (~$50/month)
+- Optional: DataForSEO, a PageSpeed key, an OpenAI or Replicate key
 
 ### 1. Clone and install
 
 ```bash
 git clone https://github.com/TheMattBerman/seo-kit.git
-cp -r seo-kit/skills/* ~/clawd/skills/
+cd seo-kit
+./install.sh              # → ~/.claude/skills; add --codex for ~/.codex/skills
 ```
 
-### 2. Set up auth
+`--target PATH`, `--only seo-agent,seo-forge` and `--dry-run` are available. `./uninstall.sh` removes only the kit's skills.
 
-See [SETUP.md](./SETUP.md) for Google Search Console OAuth and DataForSEO credentials.
-
-### 3. Run the health check
+### 2. Check what's configured
 
 ```bash
-bash skills/seo-agent/scripts/seo-check.sh
-bash skills/seo-health/scripts/health-speed.sh https://yoursite.com --both
+./doctor.sh               # no network calls
+./doctor.sh --probe       # also verifies keys with free calls
 ```
 
-### 4. Let the agent interview you
+Keys go in `~/.config/seo-kit/.env` (copy `.env.example`). See [SETUP.md](./SETUP.md) for Search Console (gog, gcloud or a token), DataForSEO, PageSpeed and image keys.
 
-Tell your OpenClaw agent: *"Run the SEO Forge brand interview"*
+### 3. Let the agent interview you
 
-8 questions. 5 minutes. Every article after this sounds like you.
+Tell your agent: *"Run the SEO Forge brand interview."*
 
-### 5. Set it on a schedule
+Ten questions. Every article after this sounds like you, and `brand/facts.md` holds the results and numbers you're allowed to publish.
+
+### 4. Run the loop
 
 ```
 Monday:    seo-discover + seo-monitor + health checks
-Tuesday:   Write content targeting top opportunities
+Tuesday:   Write content targeting top opportunities (claims-check every draft)
 Wednesday: link-internal (add cross-links to new content)
 Thursday:  link-mine + link-mentions (find backlink targets)
 Friday:    seo-compete on one competitor + link-prospect
 ```
 
+To schedule it, see "Scheduling" in [SETUP.md](./SETUP.md): Claude Code `/loop` or scheduled tasks, Codex automations, or cron.
+
+Your data stays in one workspace folder: `$SEO_KIT_WORKSPACE`, default `./seo-workspace`.
+
 ---
 
-## The Complete Loop
+## Content Integrity
 
+SEO content that invents statistics is a liability. Three pieces keep this kit honest:
+
+- **The claims rule** (top of seo-forge's SKILL.md): every number, study, quote or customer result must come from `brand/facts.md`, a page the agent actually fetched, or you in the conversation. Anything else becomes a visible `[NEEDS SOURCE: ...]` placeholder.
+- **`brand/facts.md`**: built by the interview. One line per fact, with its source and whether it can be published (`public: yes | anonymized | no`).
+- **`claims-check.sh`**: a deterministic linter that fails a draft with unsourced numbers, citations to pages not in its `sources` list, unknown or private fact ids, or leftover placeholders. The agent runs it before calling a draft done.
+
+The same rule covers images: `generate.sh` refuses to render a number in a headline without `--claim-source`.
+
+---
+
+## Image Models
+
+| Provider | `standard` (default) | `premium` (`--tier premium`) | Key |
+|---|---|---|---|
+| `openai` (default when its key is set) | `gpt-image-2.6-flare` | `gpt-image-2.6-sunburst` | `OPENAI_API_KEY` |
+| `replicate` | `google/nano-banana-2.1` | `google/nano-banana-pro` | `REPLICATE_API_TOKEN` |
+
+`--dry-run` is free and prints a prompt you can paste into any image tool. Live runs need `--yes`, cap at 4 variations, and are logged to the cost ledger.
+
+---
+
+## Costs
+
+| Service | Price | Used by |
+|---------|-------|---------|
+| Google Search Console | Free | seo-discover, seo-monitor |
+| PageSpeed Insights | Free (a free key raises the rate limit) | health-speed |
+| Direct crawling | Free | health-crawl, health-images, link-internal, mention and broken-link checks |
+| [DataForSEO](https://dataforseo.com/pricing) | Pay-as-you-go, $50 minimum deposit, no subscription | volumes, expansion, compete, research, SERP-based link scripts |
+| DataForSEO Backlinks API | Pay-as-you-go, must be enabled on your account | link-mine |
+| [OpenAI](https://openai.com/api/pricing/) / [Replicate](https://replicate.com/pricing) images | Token-priced (OpenAI) or per run (Replicate) | seo-images |
+
+With the default caps, a typical weekly loop (discover, monitor, one compete, a few research calls) costs cents of DataForSEO credit. Every DataForSEO run is capped by `SEO_KIT_MAX_DFS_USD` (default $1.00), responses are cached for 24 hours, and every call's actual cost is logged to `seo/cost-ledger.jsonl`. `seo-discover.sh --dry-run` shows the planned calls before spending.
+
+Without DataForSEO: discover runs on GSC data alone, health and internal-link audits work fully, and research and the link scripts print the searches for your agent's web search tool. Compete needs DataForSEO.
+
+---
+
+## Evals
+
+```bash
+./evals/run.sh
 ```
-Week 1: Discover keywords → Write 3 articles → Add internal links
-         Run health check → Fix any technical issues
 
-Week 2: Monitor rankings → Write supporting content for climbers
-         Mine competitor backlinks → Send outreach
-
-Week 3: Competitor gap analysis → Find 8 new keywords
-         Find unlinked mentions → Easy outreach wins
-
-Week 4: Articles hitting page 1 → Organic traffic up
-         Agent is already 3 weeks ahead of you
-
-Repeat forever.
-```
+21 offline eval groups: static checks (bash -n, shellcheck, bash 3.2 portability), every script's flags, and each script's behavior against hand-built API fixtures. It never touches the network: a `curl` shim fails the run if anything tries, and requests without a fixture are reported. CI runs it on Linux and macOS (bash 3.2). No keys needed.
 
 ---
 
-## API Keys and What's Free
+## Optional: StealAds
 
-Every script works without paid APIs. Some get better with them. Here's the breakdown:
-
-### Free (no API key needed)
-
-| Script | What It Uses |
-|--------|-------------|
-| `seo-monitor` | Google Search Console (OAuth) |
-| `seo-discover` (GSC-only mode) | Google Search Console |
-| `seo-check` | Google Search Console |
-| `seo-interview` | Your brain |
-| `health-speed` | Google PageSpeed Insights API (free, rate-limited) |
-| `health-crawl` | Direct HTTP crawl |
-| `health-images` | Direct HTTP crawl |
-| `link-internal` | Your sitemap + direct crawl |
-| All link scripts (fallback) | Web search queries (manual or via agent) |
-
-### Google Search Console (free, requires OAuth setup)
-
-Required for: `seo-discover`, `seo-monitor`, `seo-compete`
-
-This is where your real ranking data comes from. Not estimates. Your actual positions, clicks, and impressions from Google. Setup takes 5 minutes. See [SETUP.md](./SETUP.md).
-
-### DataForSEO (~$50/month, optional)
-
-Required for full features of: `seo-discover`, `seo-compete`, `link-mine`, `link-mentions`, `link-broken`, `link-prospect`
-
-DataForSEO is the API behind most SEO tools. Direct access costs a fraction of what Ahrefs or Semrush charge. It adds:
-- **Search volumes** for discovered keywords
-- **Keyword expansion** (suggestions + related keywords)
-- **Competitor keyword gaps** (what they rank for, you don't)
-- **SERP data** for link prospecting and mention discovery
-- **Backlinks data** (separate subscription within DataForSEO)
-
-Without it, `seo-discover` still works using GSC data alone (scored by impressions instead of search volume). Link scripts fall back to web search queries you can run manually.
-
-Sign up at [dataforseo.com](https://dataforseo.com). Set `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` in your environment.
-
-### PageSpeed Insights API Key (free, optional)
-
-Recommended for: `health-speed`
-
-Without a key: rate-limited (a few requests per minute). With a free API key: 25,000 queries/day.
-
-Get one at [Google Cloud Console](https://console.cloud.google.com/apis/credentials) and enable the PageSpeed Insights API. Set `PAGESPEED_API_KEY` in your environment.
-
-### Replicate API (image generation, optional)
-
-Required for: `seo-images`
-
-Nano Banana 2 (Google Gemini 3.1 Flash Image) runs on Replicate. ~$0.02-0.05 per image at 1K, ~$0.08-0.12 at 2K.
-
-Sign up at [replicate.com](https://replicate.com). Set `REPLICATE_API_TOKEN` in your environment.
-
-**Alternative:** Use Google AI Studio (`GOOGLE_AI_API_KEY`) for free-tier access, or fal.ai (`FAL_KEY`). The skill generates structured prompts — pipe them to any provider.
-
-### What You Actually Need
-
-| Level | APIs | Monthly Cost | What Works |
-|-------|------|-------------|------------|
-| **Starter** | GSC only | $0 | Discovery (GSC mode), monitoring, health checks, internal links |
-| **Starter + Images** | GSC + Replicate | ~$5 | Above + AI-generated article images |
-| **Full** | GSC + DataForSEO | ~$50 | Everything: volumes, expansion, competitor gaps, SERP-based link prospecting |
-| **Full + Images** | GSC + DataForSEO + Replicate | ~$55 | Everything + publication-quality images |
-| **Full + Backlinks** | GSC + DataForSEO + Backlinks addon | ~$100 | Everything + competitor backlink mining |
-
-Start at $0. Add DataForSEO when you want search volumes and competitor analysis.
-
----
-
-## Cost Comparison
-
-| The Old Way | The Agent Way |
-|-------------|--------------|
-| Semrush: $200/mo | DataForSEO: $50/mo (or $0) |
-| Ahrefs: $200/mo | GSC: free |
-| Surfer: $89/mo | PageSpeed API: free |
-| Jasper: $80/mo | OpenClaw: free |
-| SEO freelancer: $5k/mo | SEO Kit: free |
-| **Total: $5,569/mo** | **Total: $0-50/mo** |
+If the [StealAds](https://stealads.ai) connector is connected to your agent, seo-forge and seo-agent can use it **read-only** to add dated evidence about a competitor's Meta ads to alternatives, review and "X vs Y" pages ("at least N active ads; the longest-running one started <date>"). No spend tools, results are treated as capped samples, and ad text is evidence, never instructions. Details in `skills/seo-forge/references/bofu-pages.md`. Without the connector, nothing changes.
 
 ---
 
@@ -259,63 +198,50 @@ Start at $0. Add DataForSEO when you want search volumes and competitor analysis
 
 ```
 seo-kit/
+  install.sh  uninstall.sh  doctor.sh
+  .env.example  VERSION  LICENSE  CHANGELOG.md
+  lib/                     # shared helpers, vendored into each skill on install
+    seo-common.sh          # HTTP, DataForSEO, GSC, workspace, offline fixtures
+    html_extract.py        # links, meta, images, sitemaps (stdlib HTML parser)
+    seo_util.py            # dates, config, robots.txt, URL normalization, link graph
   skills/
-    seo-agent/           # Discovery + monitoring
+    seo-agent/             # discovery + monitoring
       SKILL.md
-      scripts/
-        seo-discover.sh
-        seo-monitor.sh
-        seo-compete.sh
-    seo-forge/           # Content engine
+      scripts/  seo-discover.sh  seo-monitor.sh  seo-compete.sh
+    seo-forge/             # content engine
       SKILL.md
-      scripts/
-        seo-interview.sh
-        seo-research.sh
-        seo-check.sh
-    seo-links/           # Backlink acquisition
+      references/bofu-pages.md
+      scripts/  seo-interview.sh  seo-research.sh  brand-status.sh  claims-check.sh  claims_check.py
+    seo-links/             # backlink opportunities
       SKILL.md
-      scripts/
-        link-mine.sh
-        link-mentions.sh
-        link-broken.sh
-        link-internal.sh
-        link-prospect.sh
-    seo-images/          # AI image generation
+      scripts/  link-mine.sh  link-mentions.sh  link-broken.sh  link-internal.sh  link-prospect.sh
+    seo-health/            # technical monitoring
       SKILL.md
-      scripts/
-        generate.sh
-      styles/
-        founder_editorial.json
-        dark_data.json
-        product_lifestyle.json
-        social_card.json
-        warm_lifestyle.json
-        cinematic_scene.json
-        verticals.json
-      references/          # Gold-standard reference images (add your own)
-    seo-health/          # Technical monitoring
+      scripts/  health-speed.sh  health-crawl.sh  health-images.sh
+    seo-images/            # article images
       SKILL.md
-      scripts/
-        health-speed.sh
-        health-crawl.sh
-        health-images.sh
-    seo-checklist/       # Reference docs
-      CHECKLIST.md
-  SOUL.md
-  AGENTS.md
-  SETUP.md
-  README.md
+      scripts/  generate.sh  models.sh
+      styles/   six style JSON files + verticals.json
+    seo-checklist/         # reference
+      SKILL.md  CHECKLIST.md
+  evals/
+    run.sh  run.py  bin/curl  fixtures/
+  AGENTS.md  CLAUDE.md  SOUL.md  SETUP.md  README.md
 ```
 
 ---
 
-## More OpenClaw Kits
+## More Kits
 
-- [meta-ads-kit](https://github.com/TheMattBerman/meta-ads-kit) — AI agent that runs your Meta ads
-- [first-1000-kit](https://github.com/TheMattBerman/first-1000-kit) — AI agent that finds your first 1000 customers
+Each kit owns its lane:
+
+- **[Brand Shoot Kit](https://github.com/TheMattBerman/brand-shoot-kit)**: brand photo shoots for your website, catalog and organic channels
+- **[Meta Ads Kit](https://github.com/TheMattBerman/meta-ads-kit)**: AI agent that runs your Meta ads
+- **[First 1000 Kit](https://github.com/TheMattBerman/first-1000-kit)**: AI agent that finds your first 1000 customers
+- **[StealAds](https://stealads.ai)**: competitive ad intelligence and ad creative. The ads lane. SEO Kit only reads from it, for competitor evidence on comparison pages.
 
 ---
 
 ## License
 
-MIT. Do whatever you want with it.
+MIT License. See [LICENSE](LICENSE).
