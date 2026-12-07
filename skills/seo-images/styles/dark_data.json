@@ -6,7 +6,7 @@
   "base_prompt": "hyper-realistic 3D render of a floating dark glass dashboard card displaying {content_description}, premium tech aesthetic, {color_mood}",
   "schema": {
     "content": {
-      "headline_text": "string — the big number or stat, wrapped in quotes for text rendering. e.g. '\"$200M\"'",
+      "headline_text": "string — the big number or stat, wrapped in quotes for text rendering. e.g. '\"<YOUR METRIC>\"' (must come from brand/facts.md or a fetched source)",
       "headline_font": "string — specific font, weight, size, color. e.g. 'bold white SF Pro Display, 72pt equivalent'",
       "subtext": "string — supporting context line. e.g. '\"Annual Revenue · 4-Voice System\"'",
       "subtext_font": "string — e.g. 'thin Century Gothic, 60% opacity white, 18pt'",

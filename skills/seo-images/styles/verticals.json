@@ -3,7 +3,7 @@
 
   "saas": {
     "label": "SaaS / Software / Dev Tools",
-    "examples": ["OpenClaw guide", "Linear case study", "Stripe teardown", "API product review"],
+    "examples": ["AI agent guide", "Linear case study", "Stripe teardown", "API product review"],
     "hero_image": {
       "primary": "dark_data",
       "preset": "performance_card",
@@ -25,7 +25,7 @@
 
   "dtc_ecommerce": {
     "label": "DTC / E-Commerce / Consumer Products",
-    "examples": ["Ridge Wallet breakdown", "Perfect White Tee analysis", "Bombas vs Gymshark", "DTC ad creative teardown"],
+    "examples": ["<brand> breakdown", "<product> analysis", "<brand A> vs <brand B>", "DTC ad creative teardown"],
     "hero_image": {
       "primary": "product_lifestyle",
       "preset": "moody_dark",
@@ -44,7 +44,7 @@
     "comparison_hero": {
       "primary": "dark_data",
       "preset": "performance_card",
-      "notes": "When comparing brands (Ridge vs Bellroy), use dark data card with split metrics. Two accent colors, one per brand."
+      "notes": "When comparing brands (<brand A> vs <brand B>), use dark data card with split metrics. Two accent colors, one per brand."
     },
     "color_direction": "Warm earth tones for lifestyle shots. Dark and premium for product heroes. Never clinical/sterile.",
     "avoid": ["cinematic_scene (too dramatic for product content)", "neon accents"]
@@ -106,7 +106,7 @@
 
   "ai_tech": {
     "label": "AI / Automation / Agent Ecosystem",
-    "examples": ["OpenClaw tutorials", "AI agent guides", "automation workflows", "tool reviews"],
+    "examples": ["AI agent tutorials", "AI agent guides", "automation workflows", "tool reviews"],
     "hero_image": {
       "primary": "cinematic_scene",
       "preset": "late_night_office",
@@ -146,7 +146,7 @@
     "social_share": {
       "primary": "social_card",
       "preset": "dark_bold",
-      "notes": "The number IS the headline. '$200M/Year' in massive white Impact. Nothing else competing."
+      "notes": "The number IS the headline. '<YOUR METRIC>' in massive white Impact (the number must come from brand/facts.md or a fetched source). Nothing else competing."
     },
     "executive_portrait": {
       "primary": "founder_editorial",

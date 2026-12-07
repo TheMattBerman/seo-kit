@@ -163,6 +163,7 @@ seo_rate_limit() {
 #   -X METHOD        default GET
 #   -d BODY_FILE     request body (sent as-is)
 #   -F name=value    multipart form field (value may be @file)
+#   -S name=value    multipart form field sent as a literal string
 #   -H "Name: val"   extra header (repeatable)
 #   -a AUTH          dfs | bearer:ENVVAR | goog-key:ENVVAR (secrets never hit argv)
 #   -L               follow redirects
@@ -267,7 +268,9 @@ http_request() {
       -X) method="$2"; shift 2 ;;
       -d) bodyf="$2"; shift 2 ;;
       -F) forms="${forms}${forms:+
-}$2"; shift 2 ;;
+}F:$2"; shift 2 ;;
+      -S) forms="${forms}${forms:+
+}S:$2"; shift 2 ;;
       -H) headers="${headers}${headers:+
 }$2"; shift 2 ;;
       -a) auth="$2"; shift 2 ;;
@@ -317,7 +320,12 @@ $headers
 EOF
   fi
   if [ -n "$forms" ]; then
-    while IFS= read -r v; do [ -n "$v" ] && set -- "$@" -F "$v"; done <<EOF
+    while IFS= read -r v; do
+      case "$v" in
+        F:*) set -- "$@" -F "${v#F:}" ;;
+        S:*) set -- "$@" --form-string "${v#S:}" ;;
+      esac
+    done <<EOF
 $forms
 EOF
   fi
