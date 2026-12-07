@@ -1,124 +1,94 @@
 ---
 name: seo-health
-description: "Technical SEO monitoring. Weekly PageSpeed audits, Core Web Vitals tracking, crawl health checks, image optimization, and mobile usability. Catches problems before they tank your rankings."
-metadata:
-  openclaw:
-    version: "1.0"
-    author: "Matt Berman"
-    emoji: "🏥"
-    homepage: https://bigplayers.co
-    user-invocable: true
-    category: "seo"
-    requires:
-      env: []
-      tools: ["curl", "jq"]
-    optional_env:
-      - PAGESPEED_API_KEY
+description: "Technical SEO checks. PageSpeed and Core Web Vitals (lab and field data), crawl health (broken pages, redirect chains, missing meta, noindex, mixed content), and image audits. Saves dated snapshots so regressions show up week over week."
 ---
 
-# SEO Health — Technical SEO Monitoring
+# SEO Health: Technical SEO Monitoring
 
 Rankings don't just depend on content and links. If your site is slow, broken, or has technical issues, Google will rank your competitors instead. This skill catches problems before they cost you traffic.
 
-Three scripts. Run weekly. Takes 5 minutes.
+Three scripts. Run weekly.
+
+---
+
+## Requirements
+
+- `curl`, `jq`, `python3` (stdlib only), bash 3.2+. No paid APIs.
+- `PAGESPEED_API_KEY` is optional but recommended: anonymous PageSpeed quota is small, and a 429 means "add a free key" (see SETUP.md).
+- The crawl scripts honor robots.txt and wait between requests to the same host (`SEO_KIT_RATE_LIMIT_MS`, default 1000).
+
+Snapshots go to `seo/health/` in the workspace (`$SEO_KIT_WORKSPACE`, default `./seo-workspace`).
 
 ---
 
 ## Scripts
 
-### 1. `health-speed.sh` — PageSpeed + Core Web Vitals
+### 1. `health-speed.sh`: PageSpeed + Core Web Vitals
 
-Checks your site's performance using Google's PageSpeed Insights API (free, no key required for basic usage).
+Uses Google's PageSpeed Insights API (free).
 
-**Usage:**
 ```bash
-bash skills/seo-health/scripts/health-speed.sh <url> [--mobile] [--desktop] [--both]
+scripts/health-speed.sh <url> [--mobile | --desktop | --both] [--json]   # default: both
 ```
 
-**What it checks:**
-- **LCP** (Largest Contentful Paint) — should be < 2.5s
-- **INP** (Interaction to Next Paint) — should be < 200ms
-- **CLS** (Cumulative Layout Shift) — should be < 0.1
-- **FCP** (First Contentful Paint) — should be < 1.8s
-- **TTFB** (Time to First Byte) — should be < 800ms
-- **Speed Index** — should be < 3.4s
-- Overall performance score (0-100)
+**Field data (real users, Chrome UX Report):** LCP, INP, CLS and the overall category. When the URL has too little traffic, Google returns data for the whole origin instead; the output says which (`field_data_scope: url | origin | none`).
 
-**Outputs:**
-- Current scores vs thresholds (PASS/FAIL for each metric)
-- Top 5 opportunities to improve (with estimated time savings)
-- Comparison to previous run (if snapshot exists)
-- Mobile vs desktop breakdown
+**Lab data (Lighthouse):** performance, SEO and accessibility scores (0-100), FCP, Speed Index, TTFB, and the top opportunities with estimated savings.
 
-**Runs against:** Google PageSpeed Insights API (free tier: 25,000 queries/day with API key, rate-limited without)
+If the API returns an error (for example 429 rate limit), the script exits non-zero and writes **no** snapshot, so a failed run never looks like a score of 0.
 
-### 2. `health-crawl.sh` — Crawl Health Audit
+### 2. `health-crawl.sh`: Crawl Health Audit
 
-Checks your site for common technical SEO issues.
-
-**Usage:**
 ```bash
-bash skills/seo-health/scripts/health-crawl.sh <domain> [--sitemap URL] [--limit 50]
+scripts/health-crawl.sh <domain> [--sitemap URL] [--limit 50] [--json]
 ```
 
-**What it checks:**
-- **Broken internal links** (404s within your site)
-- **Redirect chains** (301 → 301 → 301 = slow)
-- **Missing meta tags** (title, description, canonical)
-- **Duplicate titles/descriptions** across pages
-- **Missing alt text** on images
-- **Non-HTTPS resources** (mixed content)
-- **Orphan pages** (in sitemap but no internal links pointing to them)
-- **robots.txt** validation
-- **Sitemap** accessibility and format
+Reads the sitemap (indexes are followed) and checks up to `--limit` pages for:
+- **Broken pages** (4xx/5xx)
+- **Redirect chains** (2+ hops) and sitemap URLs that redirect
+- **Missing title, meta description or canonical** (parsed properly, whatever the attribute order)
+- **noindex** (meta robots or `X-Robots-Tag` header)
+- **Duplicate titles** across pages
+- **Mixed content** (http:// resources on https pages)
+- **robots.txt**: reachable, and whether it lists your sitemap
 
-**Outputs:**
-- Issue count by severity (critical, warning, info)
-- Specific URLs with each issue
-- Fix suggestions for each type
+Prints the number of pages actually checked. For orphan pages and internal links, use `link-internal.sh` in seo-links.
 
-### 3. `health-images.sh` — Image Optimization Audit
+### 3. `health-images.sh`: Image Optimization Audit
 
-Checks images across your top pages for SEO and performance issues.
-
-**Usage:**
 ```bash
-bash skills/seo-health/scripts/health-images.sh <domain> [--pages 10]
+scripts/health-images.sh <domain> [--pages 10] [--sitemap URL] [--min-bytes 102400] [--json]
 ```
 
-**What it checks:**
-- **Oversized images** (> 200KB without compression)
-- **Wrong format** (should be WebP or AVIF, not PNG/BMP)
-- **Missing alt text** (bad for SEO and accessibility)
-- **Missing dimensions** (width/height attributes — causes CLS)
-- **Lazy loading** (below-fold images should have loading="lazy")
-- **Responsive images** (srcset for different screen sizes)
+Rules:
+- **Missing alt** is flagged (`alt=""` is fine for decorative images).
+- **Missing width/height** is flagged: layout shift (CLS) risk.
+- **`loading="lazy"` on the first image** is an error: it is probably the LCP image, and lazy-loading it delays the largest paint.
+- **Images after the first two without `loading="lazy"`** get a suggestion.
+- **PNG/BMP/TIFF above `--min-bytes`** (checked with a HEAD request) get "consider WebP/AVIF". Small logos and icons are fine as PNG.
 
-**Outputs:**
-- Per-page image report
-- Total potential size savings
-- Priority fixes (biggest images first)
+Pages with no images report `image_count: 0`.
 
 ---
 
 ## Weekly Health Check Workflow
 
 ```
-Monday:  health-speed.sh --both     → Check Core Web Vitals
+Monday:  health-speed.sh            → Check Core Web Vitals (mobile + desktop)
          health-crawl.sh            → Find broken links and tech issues
          health-images.sh           → Flag image optimization opportunities
 ```
 
-Run all three in one go. The agent reads the output, prioritizes fixes, and adds them to your task list.
+Run all three in one go. The agent reads the output, prioritizes fixes, and adds them to your task list. To schedule it, see "Scheduling" in SETUP.md.
 
 ---
 
 ## Snapshots and Trending
 
-Each script saves a snapshot to `workspace/seo/health/`:
-- `speed-YYYY-MM-DD.json` — PageSpeed scores over time
-- `crawl-YYYY-MM-DD.json` — Issue counts over time
-- `images-YYYY-MM-DD.json` — Image audit results
+Each script saves a snapshot to `seo/health/` in the workspace:
+- `speed-YYYY-MM-DD-<mobile|desktop>.json`: PageSpeed scores over time
+- `crawl-YYYY-MM-DD.json`: issue counts over time
+- `images-YYYY-MM-DD.json`: image audit results
 
 The agent compares to previous snapshots and flags:
 - "LCP got 400ms worse since last week"
@@ -146,4 +116,4 @@ Trending data is how you catch regressions early.
 
 SEO Agent finds keywords. SEO Forge writes content. SEO Links gets backlinks. SEO Health makes sure the technical foundation doesn't undermine all that work.
 
-A page with perfect content and strong backlinks will still rank poorly if it takes 6 seconds to load or has broken internal links. This skill is the foundation everything else sits on.
+A page with great content and strong backlinks can still underperform if it is slow, blocked by a stray noindex, or full of broken links. This skill is the foundation everything else sits on.

@@ -1,129 +1,112 @@
 ---
 name: seo-images
-version: "1.0"
-description: "Generate premium SEO article images using Nano Banana 2. Six locked-in visual styles with cinema-grade JSON prompts. No stock photo slop."
-argument-hint: '/seo-image "Ridge Wallet Revenue Breakdown" --style dark_data --ratio 16:9'
+description: "Generate article images (hero, social share card, data card, portrait, product shot) from six locked-in visual styles with structured prompts. OpenAI gpt-image-2.6 or Replicate Nano Banana. Dry-run is free; live spend needs explicit confirmation."
+argument-hint: '/seo-images "AI agent guide" --style social_card --ratio 16:9'
 allowed-tools: Bash, Read, Write, WebFetch
-user-invocable: true
-metadata:
-  tags:
-    - image-generation
-    - seo
-    - content
-    - nano-banana
-  requires:
-    env:
-      - REPLICATE_API_TOKEN
-    bins:
-      - curl
-      - jq
 ---
 
-# SEO Images — Premium AI Image Generation for Content
+# SEO Images: Article Images Without Stock Photo Slop
 
-Generate publication-quality images for blog posts, newsletters, and social media using structured JSON prompts and Nano Banana 2 (Gemini 3.1 Flash Image).
+Generate publication-quality images for blog posts, newsletters and social media using structured style prompts.
 
 **No stock photo slop. No generic AI art. Images that match the quality of your writing.**
+
+## Requirements
+
+- `curl`, `jq`, `python3` (stdlib only), bash 3.2+.
+- One image provider key for live generation:
+  - `OPENAI_API_KEY` (default provider when set), or
+  - `REPLICATE_API_TOKEN`.
+- No key? `--dry-run` prints the full prompt for free. Paste it into any image tool.
+
+Put keys in `~/.config/seo-kit/.env` or `./.env` (see `.env.example` in the kit). Run `./doctor.sh` to check.
 
 ## Quick Start
 
 ```bash
-# Generate a dark dashboard hero image
-/seo-image "OpenClaw Meta Ads: $1,400/mo Saved" --style dark_data --ratio 16:9
+# Social share card
+/seo-images "AI agent guide" --style social_card --ratio 16:9
 
-# Generate a founder portrait
-/seo-image "founder working late" --style founder_editorial --preset office_morning --ratio 4:5
+# Founder portrait
+/seo-images "founder working late" --style founder_editorial --preset office_morning --ratio 4:5
 
-# Generate a product shot
-/seo-image "premium leather wallet on marble" --style product_lifestyle --ratio 1:1
+# Product shot
+/seo-images "premium leather wallet on marble" --style product_lifestyle --ratio 1:1
 
-# Generate a social share card
-/seo-image "Ridge Wallet: $200M/Year" --style social_card --ratio 16:9
+# Data card: the number must come from brand/facts.md
+/seo-images "Linear case study" --style dark_data --headline "<YOUR METRIC>" --claim-source <fact-id>
 ```
 
-## Setup
+## Image Models
 
-### Option A: Replicate (recommended)
+| Provider | `standard` (default) | `premium` (`--tier premium`) | Key |
+|---|---|---|---|
+| `openai` (default when `OPENAI_API_KEY` is set) | `gpt-image-2.6-flare` | `gpt-image-2.6-sunburst` | `OPENAI_API_KEY` |
+| `replicate` (default when only `REPLICATE_API_TOKEN` is set) | `google/nano-banana-2.1` | `google/nano-banana-pro` | `REPLICATE_API_TOKEN` |
 
-```bash
-# Get your API token from https://replicate.com/account/api-tokens
-export REPLICATE_API_TOKEN="r8_your_token_here"
-```
+- Provider order: `--provider`, then `SEO_KIT_IMAGE_PROVIDER`, then OpenAI if its key is set, then Replicate.
+- `--model <id>` overrides the tier.
+- The table lives in `scripts/models.sh` (`scripts/models.sh --json` prints it).
+- Pricing: OpenAI image models are token-priced and Replicate bills per run, so prices change. Check https://openai.com/api/pricing/ and https://replicate.com/pricing.
+- The `google/nano-banana-pro` slug is the expected Replicate name; confirm it on replicate.com before the first premium run, or pass `--model`.
 
-**Model:** `google/nano-banana-2` on Replicate
-**Cost:** ~$0.02-0.05 per image at 1K, ~$0.08-0.12 at 2K
-**Speed:** 5-15 seconds per image
+## Spend and Safety Rules
 
-### Option B: Google AI Studio (free tier available)
-
-```bash
-# Get your API key from https://aistudio.google.com/apikey
-export GOOGLE_AI_API_KEY="your_key_here"
-```
-
-**Model:** `gemini-3.1-flash-image-preview`
-**Cost:** Free tier available (rate limited), then pay-as-you-go
-**Endpoint:** `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent`
-
-### Option C: fal.ai
-
-```bash
-export FAL_KEY="your_key_here"
-```
-
-### Option D: Any provider with Nano Banana 2 access
-
-The skill generates structured JSON prompts. The prompt is the valuable part — pipe it to whatever provider you prefer.
+- `--dry-run` never calls an API and costs nothing.
+- A live run prints what it's about to generate (provider, model, tier, count) and needs `--yes` (or an interactive `y`). Non-interactive runs without `--yes` refuse and exit 3.
+- `--variations` is capped at 4.
+- Defaults are the cheaper settings: OpenAI `--quality medium`, Replicate `--resolution 1K`.
+- The script exits non-zero if any requested image wasn't saved, and never leaves a half-written file.
+- Every live result (provider, model, tier, prompt hash, output path, status) is appended to `seo/cost-ledger.jsonl` in the workspace.
+- **Numbers in rendered text need a source.** If `--headline` or `--subtext` contains a digit, pass `--claim-source <facts.md id or URL>`, or the script refuses. Use `--unsourced-ok` only for text that isn't a factual claim (a year in a title, a version number).
 
 ## How It Works
 
-1. **You provide:** Article context + style selection + optional customization
-2. **Skill builds:** A cinema-grade structured JSON prompt with full camera/lighting/color specs
-3. **Skill flattens:** JSON into an optimized text prompt for the model
-4. **Skill calls:** Replicate API (or your preferred provider)
-5. **Skill outputs:** 1-3 variations at your specified aspect ratio and resolution
+1. **You provide:** article context, a style and optional preset.
+2. **The script builds:** a structured prompt from the style JSON (camera, lighting, color, negative prompts).
+3. **The script flattens:** it into a text prompt for the model.
+4. **The script calls:** OpenAI (`/v1/images/generations`, or `/v1/images/edits` with a `--reference` file) or Replicate (create, then poll the prediction).
+5. **You get:** 1-4 variations at the aspect ratio you asked for.
 
 ## The 6 Visual Styles
 
-Read the full style definitions in `styles/`. Each style has:
-- Full JSON schema with every parameter documented
-- Presets for common use cases
-- Negative prompts to avoid common AI failures
-- Vertical targeting (which industries/content types it works for)
+Full definitions are in `styles/`. Each style has a JSON schema, presets, negative prompts and vertical targeting. `scripts/generate.sh --list-styles` prints them all.
 
-### 1. `founder_editorial` — Cinematic People Photography
-Hyper-realistic editorial portraits. Real people in real environments. Magazine-quality lighting and composition. Shot on named cameras with specific lenses.
+### 1. `founder_editorial`: Cinematic People Photography
+Editorial portraits. Real people in real environments, magazine lighting and composition.
 
-**Best for:** About pages, founder stories, team pages, interview headers, newsletter author images
+**Best for:** about pages, founder stories, team pages, interview headers, author images
+**Presets:** `conference_speaker`, `office_morning`, `rooftop_golden`, `street_candid`
 
-**Presets:** `rooftop_golden`, `office_morning`, `street_candid`
+### 2. `dark_data`: Data Visualization Cards
+Dark glass dashboard cards with bold stats and legible typography.
 
-### 2. `dark_data` — Premium Data Visualization Cards
-Dark glass dashboard cards with bold stats, clean typography, and subtle depth. Rendered text that's actually legible. Think Bloomberg Terminal meets Stripe marketing.
+**Best for:** stat callouts, performance reports, case study headers. Every number on the card must trace to `brand/facts.md` or a fetched source.
+**Presets:** `performance_card`, `revenue_card`, `savings_card`, `time_saved_card`
 
-**Best for:** Stats callouts, performance reports, case study headers, metric hero images, newsletter stats
+### 3. `product_lifestyle`: Editorial Product Photography
+Product shots in lifestyle contexts. The product is the hero; the environment tells the story.
 
-**Presets:** `revenue_card`, `performance_card`
+**Best for:** product launches, comparison posts, e-commerce features
+**Presets:** `lifestyle_kitchen`, `minimal_marble`, `moody_dark`
 
-### 3. `product_lifestyle` — Editorial Product Photography
-Premium product shots in lifestyle contexts. The product is hero but the environment tells a story. Phase One quality.
+### 4. `social_card`: Scroll-Stopping Typography
+Text-forward cards for OG images, X/LinkedIn posts and newsletter headers. Bold type, high contrast, readable at thumbnail size.
 
-**Best for:** Product launches, comparison posts, e-commerce features, DTC content
+**Best for:** blog share images, social post images, chapter headers
+**Presets:** `dark_bold`, `gradient_purple`, `neon_accent`, `warm_editorial`
 
-### 4. `social_card` — Scroll-Stopping Typography
-High-impact text-forward cards for blog OG images, tweet cards, LinkedIn headers. Bold type, high contrast, designed to stop the scroll at thumbnail size.
+### 5. `warm_lifestyle`: Bright Editorial Spaces
+Warm lifestyle photography. Natural light, earth tones, film-stock look.
 
-**Best for:** Blog share images, tweet cards, LinkedIn post images, newsletter hero, chapter headers
+**Best for:** wellness, real estate, creator economy, coaching, course promos
+**Presets:** `cozy_workspace`, `kitchen_gathering`, `morning_yoga`
 
-### 5. `warm_lifestyle` — Bright Editorial Spaces
-Warm, aspirational lifestyle photography. Natural light, earth tones, beautiful spaces. Film-stock quality.
+### 6. `cinematic_scene`: Movie-Still Narratives
+Film-quality scenes with dramatic lighting and deliberate composition.
 
-**Best for:** Wellness content, real estate, creator economy, coaching, course promos
-
-### 6. `cinematic_scene` — Movie-Still Narratives
-Film-quality scenes with dramatic lighting and deliberate composition. Named director references for specific visual languages.
-
-**Best for:** Long-form editorial, investigative pieces, dramatic feature stories, newsletter covers
+**Best for:** long-form editorial, feature stories, newsletter covers
+**Presets:** `deal_room`, `late_night_office`, `morning_strategy`
 
 ## Prompt Architecture
 
@@ -157,157 +140,72 @@ Every style uses this structured JSON format:
   },
   "output_settings": {
     "aspect_ratio": "16:9",
-    "resolution": {"width": 1920, "height": 1080},
     "format": "png"
   },
   "negative_prompt": ["array of specific things to avoid"]
 }
 ```
 
-**Why this matters:** Generic prompts produce generic images. Specifying the exact camera model, aperture, film stock, lighting rig, and color grade gives Nano Banana 2 the detail it needs to produce images that look like they were shot by a real photographer with real equipment.
+Generic prompts produce generic images. Naming the camera, aperture, film stock, lighting and color grade gives the model the detail it needs.
 
 ## Generating Images
 
-### Via the generation script
+### Via the script
 
 ```bash
-# Set your API token
-export REPLICATE_API_TOKEN="your_token"
+# Always start with a free dry run
+scripts/generate.sh --style social_card --headline "The Agent That Never Sleeps" --dry-run
 
-# Generate from a style + context
-bash scripts/generate.sh \
+# Data card: the number is backed by a facts.md entry
+scripts/generate.sh \
   --style dark_data \
-  --context "Article about Ridge Wallet scaling to \$200M revenue" \
-  --headline "Ridge Wallet: \$200M/Year" \
-  --subtext "4-Voice Content System · 500+ AI Creatives/Day" \
+  --context "Case study: how a SaaS team cut onboarding time" \
+  --headline "<YOUR METRIC>" \
+  --claim-source onboarding-time-2026 \
   --ratio 16:9 \
-  --resolution 2K \
-  --output ./output/ridge-hero.png
+  --output ./content/images/case-study-hero.png \
+  --yes
 
-# Generate with a preset
-bash scripts/generate.sh \
+# Portrait with a preset
+scripts/generate.sh \
   --style founder_editorial \
   --preset office_morning \
   --context "Newsletter author headshot" \
   --ratio 4:5 \
-  --output ./output/author.png
+  --output ./content/images/author.png \
+  --yes
 
-# Generate a social card
-bash scripts/generate.sh \
-  --style social_card \
-  --headline "The Agent That Never Sleeps" \
-  --subtext "How AI Replaced 90 Minutes of Ads Manager" \
-  --ratio 16:9 \
-  --output ./output/og-image.png
+# Premium tier on Replicate
+scripts/generate.sh --provider replicate --tier premium \
+  --style social_card --headline "AI Agent Guide" --resolution 2K --yes
 ```
 
-### Via the agent (OpenClaw / Claude Code / Codex)
+Run `scripts/generate.sh --help` for every option (`--ratio`, `--format`, `--quality`, `--resolution`, `--reference`, `--search`, `--image-search`).
 
-The agent reads the article context, selects the appropriate style, builds the full JSON prompt, and calls the API. Example:
+### Via the agent (Claude Code, Codex, any SKILL.md agent)
 
 ```
-/seo-image for my article "OpenClaw Meta Ads Complete Guide" — I need a hero image and a social share card
+/seo-images for my article "AI Agent Guide": I need a hero image and a social share card
 ```
 
-The agent will:
-1. Read the article to understand the content
-2. Select `dark_data` for the hero (tech/data content)
-3. Select `social_card` for the share image
-4. Build full structured prompts for each
-5. Generate via Replicate
-6. Save both images to the specified output directory
+The agent:
+1. Reads the article.
+2. Picks a style for the hero and `social_card` for the share image.
+3. Runs `--dry-run` first and shows you the prompts and settings.
+4. Generates with `--yes` only after you confirm the spend.
+5. Saves both images where you asked.
 
 ## Reference Images
 
-For style consistency across articles, maintain reference images:
-
-```
-references/
-  founder_editorial/   → 3-5 gold-standard portrait references
-  dark_data/           → 3-5 reference dashboard cards
-  product_lifestyle/   → 3-5 reference product shots
-  social_card/         → 3-5 reference typography cards
-  warm_lifestyle/      → 3-5 reference lifestyle shots
-  cinematic_scene/     → 3-5 reference film stills
-```
-
-Pass reference images to the API via `image_input` to maintain visual consistency:
-
-```bash
-curl -s -X POST "https://api.replicate.com/v1/models/google/nano-banana-2/predictions" \
-  -H "Authorization: Bearer $REPLICATE_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "input": {
-      "prompt": "your flattened prompt here",
-      "image_input": ["https://url-to-reference-image.png"],
-      "aspect_ratio": "16:9",
-      "resolution": "2K",
-      "output_format": "png"
-    }
-  }'
-```
-
-## API Reference
-
-### Replicate — `google/nano-banana-2`
-
-```bash
-# Create prediction
-curl -s -X POST "https://api.replicate.com/v1/models/google/nano-banana-2/predictions" \
-  -H "Authorization: Bearer $REPLICATE_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "input": {
-      "prompt": "string — the full text prompt",
-      "image_input": ["array of image URLs — up to 14 reference images"],
-      "aspect_ratio": "16:9",
-      "resolution": "1K | 2K | 4K",
-      "output_format": "jpg | png",
-      "google_search": false,
-      "image_search": false
-    }
-  }'
-
-# Poll for result
-curl -s -H "Authorization: Bearer $REPLICATE_API_TOKEN" \
-  "https://api.replicate.com/v1/predictions/{prediction_id}"
-```
-
-**Parameters:**
-| Param | Type | Default | Description |
-|-------|------|---------|-------------|
-| `prompt` | string | required | The image description |
-| `image_input` | array of URLs | [] | Reference images (up to 14) |
-| `aspect_ratio` | enum | match_input_image | 1:1, 3:2, 2:3, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9, 1:4, 4:1, 1:8, 8:1 |
-| `resolution` | enum | 1K | 0.5K, 1K, 2K, 4K |
-| `output_format` | enum | jpg | jpg, png |
-| `google_search` | bool | false | Use real-time web data |
-| `image_search` | bool | false | Use Google Image Search for visual context |
-
-### Google AI Studio — `gemini-3.1-flash-image-preview`
-
-```bash
-curl -s -X POST \
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent?key=$GOOGLE_AI_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "contents": [{"parts": [{"text": "your prompt here"}]}],
-    "generationConfig": {
-      "responseModalities": ["TEXT", "IMAGE"],
-      "imageSizeOptions": {"aspectRatio": "16:9"}
-    }
-  }'
-```
+For a consistent look across a series, pass a reference:
+- OpenAI: `--reference ./path/to/local-image.png` (sent to `/v1/images/edits`).
+- Replicate: `--reference https://url-to-image.png` (sent as `image_input`; up to 14 on Nano Banana).
 
 ## Prompt Flattening
 
-The structured JSON is for YOUR reference and consistency. The model receives a flattened text version. The `scripts/generate.sh` script handles this automatically, but here's the logic:
+The structured JSON is for consistency. The model receives a flattened text version; `scripts/generate.sh` does this for you:
 
 ```
-JSON structured prompt → Flatten to narrative text → Send to model
-
-Example:
 {
   "subject": {"age": 32, "pose": "leaning on railing"},
   "camera": {"camera_model": "Leica M11", "aperture": "f/1.4"},
@@ -319,13 +217,11 @@ Example:
    shot on Leica M11 at f/1.4, shallow depth of field..."
 ```
 
-The structured format ensures consistency and makes it easy to tweak individual parameters without rewriting the entire prompt.
-
 ## Tips
 
-1. **Camera specificity matters.** "Shot on Leica M11 at f/1.4" produces dramatically different results than "professional photography."
-2. **Name the color grade.** "Cinematic teal and orange" or "desaturated Portra 400 emulation" gives the model a clear reference point.
-3. **Negative prompts prevent common failures.** Always include "no warped hands" for people shots and "no illegible text" for typography.
-4. **Reference images are your secret weapon.** Feed 1-3 reference images via `image_input` to maintain style consistency across a content series.
-5. **Text rendering works now.** Use quotes around text you want rendered: `"GROWTH PLAYS"`. Specify the font: `"bold white Impact font"`. NB2 handles this well.
-6. **Don't over-prompt.** If the prompt exceeds ~500 words, the model starts losing focus. Keep the flattened version tight. The JSON is for your records.
+1. **Camera specificity matters.** "Shot on Leica M11 at f/1.4" gives very different results from "professional photography".
+2. **Name the color grade.** "Cinematic teal and orange" or "desaturated Portra 400 emulation" gives the model a clear reference.
+3. **Negative prompts prevent common failures.** Include "no warped hands" for people and "no illegible text" for typography.
+4. **Use reference images** to keep a content series consistent.
+5. **Quote the text you want rendered** (`"GROWTH PLAYS"`) and name the type style ("bold white sans-serif").
+6. **Don't over-prompt.** Past a few hundred words the model loses focus. Keep the flattened prompt tight.
