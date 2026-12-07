@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+seo-workspace/
+workspace/
+evals/.tmp/
+.DS_Store
+__pycache__/
+*.pyc
