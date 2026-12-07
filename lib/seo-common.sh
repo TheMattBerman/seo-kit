@@ -503,7 +503,7 @@ dfs_post() {
 
   case "$top_code" in
     401*) seo_log "DataForSEO auth failed ($top_code: $top_msg). Check DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD (use the API password from the dashboard)."; return 4 ;;
-    402*) seo_log "DataForSEO balance too low ($top_code: $top_msg). Top up at https://app.dataforseo.com/ (pay-as-you-go)."; return 5 ;;
+    40200|40210) seo_log "DataForSEO balance too low ($top_code: $top_msg). Top up at https://app.dataforseo.com/ (pay-as-you-go)."; return 5 ;;
   esac
   if [ -z "$top_code" ]; then
     seo_log "DataForSEO returned an unreadable response for $endpoint (HTTP rc=$rc)"; return 3
@@ -516,7 +516,8 @@ dfs_post() {
   if [ -n "$bad" ]; then
     case "$bad" in
       401*) seo_log "DataForSEO auth failed (task $bad)"; return 4 ;;
-      402*) seo_log "DataForSEO balance too low (task $bad)"; return 5 ;;
+      40200*|40210*) seo_log "DataForSEO balance too low (task $bad)"; return 5 ;;
+      40204*) seo_log "DataForSEO says this API isn't enabled on your account (task $bad)"; return 3 ;;
     esac
     seo_log "DataForSEO task error $bad ($endpoint)"; return 3
   fi
@@ -699,4 +700,32 @@ seo_sitemap_urls() {
 seo_write_json() {
   local data="$1" out="$2"
   printf '%s\n' "$data" | jq . > "$out.tmp" && mv "$out.tmp" "$out" || seo_die "could not write $out"
+}
+
+# seo_crawl [-I] [-R] URL OUT META
+#   Polite fetch for crawling: per-host rate limit, optional robots.txt check
+#   (-R), and a global request cap (SEO_KIT_MAX_REQUESTS, counted in
+#   SEO_KIT_REQ_COUNT_FILE). Follows redirects.
+#   Returns 0 fetched (see META .status), 10 robots.txt disallows,
+#   11 request cap reached, 97 offline miss.
+seo_crawl() {
+  local head="" robots=0 rc=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -I) head="-I"; shift ;;
+      -R) robots=1; shift ;;
+      *) break ;;
+    esac
+  done
+  local url="$1" out="$2" meta="$3" max="${SEO_KIT_MAX_REQUESTS:-}" cf="${SEO_KIT_REQ_COUNT_FILE:-}"
+  _seo_cap_hit() { [ -n "$max" ] && [ -n "$cf" ] && [ -f "$cf" ] && [ "$(wc -l < "$cf" | tr -d ' ')" -ge "$max" ]; }
+  _seo_cap_hit && return 11
+  if [ "$robots" = "1" ]; then
+    seo_robots_allowed "$url" || { rc=$?; [ "$rc" = "97" ] && return 97; return 10; }
+    _seo_cap_hit && return 11
+  fi
+  seo_rate_limit "$(seo_host "$url")"
+  [ -n "$cf" ] && echo 1 >> "$cf"
+  # shellcheck disable=SC2086
+  http_request -L -t 15 $head -o "$out" -m "$meta" "$url"
 }
