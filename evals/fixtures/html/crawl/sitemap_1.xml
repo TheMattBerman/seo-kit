@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://crawl.example/a</loc></url>
+  <url><loc>https://crawl.example/b</loc></url>
+  <url><loc>https://crawl.example/c</loc></url>
+  <url><loc>https://crawl.example/d</loc></url>
+</urlset>

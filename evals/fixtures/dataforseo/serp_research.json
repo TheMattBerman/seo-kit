@@ -1,0 +1,110 @@
+{
+ "version": "0.1.20251201",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0.9 sec.",
+ "cost": 0.002,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "12070000-0000-0000-0000-000000000001",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0.8 sec.",
+   "cost": 0.002,
+   "result_count": 1,
+   "path": [
+    "v3"
+   ],
+   "data": {
+    "api": "fixture"
+   },
+   "result": [
+    {
+     "keyword": "best seo tools",
+     "type": "organic",
+     "se_domain": "google.com",
+     "location_code": 2840,
+     "language_code": "en",
+     "check_url": "https://www.google.com/search?q=best+seo+tools",
+     "datetime": "2026-12-07 10:00:00 +00:00",
+     "item_types": [
+      "ai_overview",
+      "featured_snippet",
+      "organic",
+      "people_also_ask"
+     ],
+     "se_results_count": 1000000,
+     "items_count": 6,
+     "items": [
+      {
+       "type": "ai_overview",
+       "rank_group": 1,
+       "rank_absolute": 1,
+       "references": [
+        {
+         "url": "https://alpha.com/seo-tools",
+         "domain": "alpha.com"
+        }
+       ]
+      },
+      {
+       "type": "featured_snippet",
+       "rank_group": 1,
+       "rank_absolute": 2,
+       "domain": "alpha.com",
+       "title": "The 9 best SEO tools",
+       "url": "https://alpha.com/seo-tools",
+       "description": "A list..."
+      },
+      {
+       "type": "organic",
+       "rank_group": 3,
+       "rank_absolute": 3,
+       "domain": "alpha.com",
+       "title": "The 9 best SEO tools",
+       "url": "https://alpha.com/seo-tools",
+       "description": "We tested..."
+      },
+      {
+       "type": "organic",
+       "rank_group": 4,
+       "rank_absolute": 4,
+       "domain": "beta.org",
+       "title": "SEO tools compared",
+       "url": "https://beta.org/tools",
+       "description": null
+      },
+      {
+       "type": "people_also_ask",
+       "rank_group": 1,
+       "rank_absolute": 5,
+       "items": [
+        {
+         "type": "people_also_ask_element",
+         "title": "What is the best free SEO tool?",
+         "expanded_element": []
+        },
+        {
+         "type": "people_also_ask_element",
+         "title": "Are SEO tools worth it?",
+         "expanded_element": []
+        }
+       ]
+      },
+      {
+       "type": "organic",
+       "rank_group": 6,
+       "rank_absolute": 6,
+       "domain": "gamma.net",
+       "title": "SEO software reviews",
+       "url": "https://gamma.net/seo",
+       "description": "Reviews"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

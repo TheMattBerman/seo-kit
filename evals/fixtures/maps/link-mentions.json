@@ -1,0 +1,27 @@
+{
+ "routes": [
+  {
+   "url_regex": "/robots\\.txt$",
+   "status": 404,
+   "body": "not found"
+  },
+  {
+   "method": "POST",
+   "url": "https://api.dataforseo.com/v3/serp/google/organic/live/advanced",
+   "file": "dataforseo/serp_mentions.json"
+  },
+  {
+   "url": "https://linked.example/post",
+   "file": "html/mentions/linked.html"
+  },
+  {
+   "url": "https://unlinked.example/roundup",
+   "file": "html/mentions/unlinked.html"
+  },
+  {
+   "url": "https://down.example/page",
+   "status": 500,
+   "body": "oops"
+  }
+ ]
+}

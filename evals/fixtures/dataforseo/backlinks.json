@@ -1,0 +1,74 @@
+{
+ "version": "0.1.20251201",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0.9 sec.",
+ "cost": 0.0241,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "12070000-0000-0000-0000-000000000001",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0.8 sec.",
+   "cost": 0.0241,
+   "result_count": 1,
+   "path": [
+    "v3"
+   ],
+   "data": {
+    "api": "fixture"
+   },
+   "result": [
+    {
+     "target": "rival.com",
+     "mode": "as_is",
+     "total_count": 3,
+     "items_count": 3,
+     "items": [
+      {
+       "type": "backlink",
+       "domain_from": "blog.alpha.com",
+       "url_from": "https://blog.alpha.com/best-seo-tools",
+       "url_to": "https://rival.com/",
+       "domain_from_rank": 412,
+       "anchor": "best seo tools",
+       "dofollow": true,
+       "page_from_title": "Best Seo Tools",
+       "item_type": "anchor",
+       "is_new": false,
+       "is_lost": false
+      },
+      {
+       "type": "backlink",
+       "domain_from": "resources.beta.org",
+       "url_from": "https://resources.beta.org/marketing",
+       "url_to": "https://rival.com/",
+       "domain_from_rank": 288,
+       "anchor": "rival",
+       "dofollow": true,
+       "page_from_title": "Rival",
+       "item_type": "anchor",
+       "is_new": false,
+       "is_lost": false
+      },
+      {
+       "type": "backlink",
+       "domain_from": "shared.io",
+       "url_from": "https://shared.io/links",
+       "url_to": "https://rival.com/",
+       "domain_from_rank": 150,
+       "anchor": "rival seo",
+       "dofollow": true,
+       "page_from_title": "Rival Seo",
+       "item_type": "anchor",
+       "is_new": false,
+       "is_lost": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

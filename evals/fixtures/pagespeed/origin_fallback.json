@@ -1,0 +1,79 @@
+{
+ "id": "https://origin.example/deep",
+ "loadingExperience": {
+  "id": "https://origin.example",
+  "metrics": {
+   "LARGEST_CONTENTFUL_PAINT_MS": {
+    "percentile": 2100,
+    "category": "AVERAGE"
+   },
+   "INTERACTION_TO_NEXT_PAINT": {
+    "percentile": 120,
+    "category": "FAST"
+   },
+   "CUMULATIVE_LAYOUT_SHIFT_SCORE": {
+    "percentile": 2,
+    "category": "FAST"
+   }
+  },
+  "overall_category": "FAST",
+  "origin_fallback": true
+ },
+ "originLoadingExperience": {
+  "id": "https://origin.example",
+  "metrics": {
+   "LARGEST_CONTENTFUL_PAINT_MS": {
+    "percentile": 2100,
+    "category": "AVERAGE"
+   },
+   "INTERACTION_TO_NEXT_PAINT": {
+    "percentile": 120,
+    "category": "FAST"
+   },
+   "CUMULATIVE_LAYOUT_SHIFT_SCORE": {
+    "percentile": 2,
+    "category": "FAST"
+   }
+  },
+  "overall_category": "FAST"
+ },
+ "lighthouseResult": {
+  "categories": {
+   "performance": {
+    "score": 0.87
+   },
+   "seo": {
+    "score": 0.92
+   },
+   "accessibility": {
+    "score": 0.95
+   }
+  },
+  "audits": {
+   "first-contentful-paint": {
+    "numericValue": 1234.5,
+    "title": "First Contentful Paint"
+   },
+   "speed-index": {
+    "numericValue": 2400.2,
+    "title": "Speed Index"
+   },
+   "server-response-time": {
+    "numericValue": 310.7,
+    "title": "Server response"
+   },
+   "render-blocking-resources": {
+    "title": "Eliminate render-blocking resources",
+    "details": {
+     "overallSavingsMs": 640
+    }
+   },
+   "unused-javascript": {
+    "title": "Reduce unused JavaScript",
+    "details": {
+     "overallSavingsMs": 300
+    }
+   }
+  }
+ }
+}

@@ -15,7 +15,7 @@
 #   seo_workspace                     resolve + create the workspace root
 #   seo_today / seo_date_offset N     date math (honors SEO_KIT_TODAY)
 #   uri_encode STR                    percent-encode via jq @uri
-#   seo_sha256 [FILE]                 sha256 of stdin or a file
+#   seo_sha256                        sha256 of stdin
 #   seo_py SCRIPT ARGS...             run a lib/*.py helper with python3 -I
 #   http_request ...                  the single curl wrapper (see below)
 #   http_json METHOD URL [BODY_FILE] [AUTH]
@@ -121,9 +121,9 @@ uri_encode() { jq -rn --arg s "$1" '$s|@uri'; }
 
 seo_sha256() {
   if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$@" | cut -d' ' -f1
+    sha256sum | cut -d' ' -f1
   else
-    shasum -a 256 "$@" | cut -d' ' -f1
+    shasum -a 256 | cut -d' ' -f1
   fi
 }
 

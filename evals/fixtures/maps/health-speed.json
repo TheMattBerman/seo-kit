@@ -1,0 +1,17 @@
+{
+ "routes": [
+  {
+   "url_regex": "^https://www\\.googleapis\\.com/pagespeedonline/v5/runPagespeed\\?url=https%3A%2F%2Fok\\.example",
+   "file": "pagespeed/success.json"
+  },
+  {
+   "url_regex": "^https://www\\.googleapis\\.com/pagespeedonline/v5/runPagespeed\\?url=https%3A%2F%2Forigin\\.example",
+   "file": "pagespeed/origin_fallback.json"
+  },
+  {
+   "url_regex": "^https://www\\.googleapis\\.com/pagespeedonline/v5/runPagespeed\\?url=https%3A%2F%2Fquota\\.example",
+   "status": 429,
+   "file": "pagespeed/error_429.json"
+  }
+ ]
+}

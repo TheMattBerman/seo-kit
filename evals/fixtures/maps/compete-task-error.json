@@ -1,0 +1,4 @@
+{"routes": [
+ {"method": "POST", "url": "https://api.dataforseo.com/v3/dataforseo_labs/google/domain_intersection/live", "file": "dataforseo/task_error_40501.json"},
+ {"method": "POST", "url": "https://api.dataforseo.com/v3/dataforseo_labs/google/competitors_domain/live", "file": "dataforseo/competitors_domain.json"}
+]}

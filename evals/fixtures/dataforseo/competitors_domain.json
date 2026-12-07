@@ -1,0 +1,73 @@
+{
+ "version": "0.1.20251201",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0.9 sec.",
+ "cost": 0.0103,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "12070000-0000-0000-0000-000000000001",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0.8 sec.",
+   "cost": 0.0103,
+   "result_count": 1,
+   "path": [
+    "v3"
+   ],
+   "data": {
+    "api": "fixture"
+   },
+   "result": [
+    {
+     "se_type": "google",
+     "target": "example.com",
+     "location_code": 2840,
+     "language_code": "en",
+     "total_count": 4,
+     "items_count": 4,
+     "items": [
+      {
+       "se_type": "google",
+       "domain": "example.com",
+       "avg_position": 11.2,
+       "sum_position": 5600,
+       "intersections": 500,
+       "full_domain_metrics": {},
+       "metrics": {}
+      },
+      {
+       "se_type": "google",
+       "domain": "rival.com",
+       "avg_position": 14.5,
+       "sum_position": 2900,
+       "intersections": 210,
+       "full_domain_metrics": {},
+       "metrics": {}
+      },
+      {
+       "se_type": "google",
+       "domain": "www.example.com",
+       "avg_position": 12.0,
+       "sum_position": 100,
+       "intersections": 400,
+       "full_domain_metrics": {},
+       "metrics": {}
+      },
+      {
+       "se_type": "google",
+       "domain": "other.io",
+       "avg_position": 22.0,
+       "sum_position": 2200,
+       "intersections": 95,
+       "full_domain_metrics": {},
+       "metrics": {}
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

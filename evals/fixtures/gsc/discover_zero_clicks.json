@@ -1,0 +1,23 @@
+{
+ "rows": [
+  {
+   "keys": [
+    "new site keyword"
+   ],
+   "clicks": 0,
+   "impressions": 40,
+   "ctr": 0.0,
+   "position": 9.0
+  },
+  {
+   "keys": [
+    "another query"
+   ],
+   "clicks": 0,
+   "impressions": 12,
+   "ctr": 0.0,
+   "position": 25.0
+  }
+ ],
+ "responseAggregationType": "byProperty"
+}

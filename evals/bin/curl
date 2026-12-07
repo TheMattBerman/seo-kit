@@ -1,0 +1,8 @@
+#!/bin/sh
+# Network guard for the offline eval suite. Any direct curl call (one that
+# bypasses lib/seo-common.sh's offline fixtures) lands here, gets logged, and
+# fails with exit 99.
+log="${SEO_KIT_CURL_SHIM_LOG:-${TMPDIR:-/tmp}/seo-kit-curl-shim.log}"
+printf 'curl %s\n' "$*" >> "$log" 2>/dev/null
+echo "BLOCKED: curl called during offline evals (network is not allowed): curl $*" >&2
+exit 99

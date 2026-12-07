@@ -1,0 +1,35 @@
+{
+ "routes": [
+  {
+   "url": "https://crawl.example/robots.txt",
+   "file": "html/crawl/robots.txt"
+  },
+  {
+   "url": "https://crawl.example/sitemap.xml",
+   "file": "html/crawl/sitemap_index.xml"
+  },
+  {
+   "url": "https://crawl.example/sitemap-1.xml",
+   "file": "html/crawl/sitemap_1.xml"
+  },
+  {
+   "url": "https://crawl.example/a",
+   "file": "html/crawl/a.html"
+  },
+  {
+   "url": "https://crawl.example/b",
+   "file": "html/crawl/b.html",
+   "redirects": 2,
+   "effective_url": "https://crawl.example/b-final"
+  },
+  {
+   "url": "https://crawl.example/c",
+   "status": 404,
+   "body": "missing"
+  },
+  {
+   "url": "https://crawl.example/d",
+   "file": "html/crawl/d.html"
+  }
+ ]
+}

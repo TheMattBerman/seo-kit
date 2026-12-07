@@ -1,0 +1,4 @@
+{"routes": [
+ {"method": "GET", "url": "https://api.dataforseo.com/v3/appendix/user_data", "file": "dataforseo/user_data.json"},
+ {"method": "GET", "url": "https://searchconsole.googleapis.com/webmasters/v3/sites", "file": "gsc/sites_list.json"}
+]}

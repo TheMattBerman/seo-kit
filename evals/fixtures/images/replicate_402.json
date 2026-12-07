@@ -1,0 +1,5 @@
+{
+ "title": "Insufficient credit",
+ "detail": "You have insufficient credit to run this model. Go to https://replicate.com/account/billing#billing to purchase credit.",
+ "status": 402
+}

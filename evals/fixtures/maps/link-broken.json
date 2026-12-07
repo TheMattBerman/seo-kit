@@ -1,0 +1,48 @@
+{
+ "routes": [
+  {
+   "url_regex": "/robots\\.txt$",
+   "status": 404,
+   "body": "not found"
+  },
+  {
+   "method": "POST",
+   "url": "https://api.dataforseo.com/v3/serp/google/organic/live/advanced",
+   "file": "dataforseo/serp_resources.json"
+  },
+  {
+   "url": "https://resources.example/list",
+   "file": "html/broken/resources.html"
+  },
+  {
+   "url": "https://dead.example/a",
+   "status": 404,
+   "body": ""
+  },
+  {
+   "url": "https://gone.example/b",
+   "status": 410,
+   "body": ""
+  },
+  {
+   "url": "https://timeout.example/c",
+   "status": 0,
+   "body": ""
+  },
+  {
+   "url": "https://blocked.example/d",
+   "status": 403,
+   "body": ""
+  },
+  {
+   "url": "https://ok.example/e",
+   "status": 200,
+   "body": ""
+  },
+  {
+   "url": "https://down.example/f",
+   "status": 503,
+   "body": ""
+  }
+ ]
+}

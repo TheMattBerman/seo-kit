@@ -1,0 +1,6 @@
+{"routes": [
+ {"method": "POST", "url": "https://api.dataforseo.com/v3/keywords_data/google_ads/search_volume/live", "file": "dataforseo/search_volume_single.json"},
+ {"method": "POST", "url": "https://api.dataforseo.com/v3/serp/google/organic/live/advanced", "file": "dataforseo/serp_research.json"},
+ {"method": "POST", "url": "https://api.dataforseo.com/v3/dataforseo_labs/google/keyword_suggestions/live", "file": "dataforseo/auth_error_40100.json"},
+ {"method": "POST", "url": "https://api.dataforseo.com/v3/dataforseo_labs/google/related_keywords/live", "file": "dataforseo/balance_error_40200.json"}
+]}

@@ -1,0 +1,50 @@
+{
+ "rows": [
+  {
+   "keys": [
+    "seo kit"
+   ],
+   "clicks": 80,
+   "impressions": 1200,
+   "ctr": 0.0667,
+   "position": 2.1
+  },
+  {
+   "keys": [
+    "seo agent"
+   ],
+   "clicks": 12,
+   "impressions": 900,
+   "ctr": 0.0133,
+   "position": 7.3
+  },
+  {
+   "keys": [
+    "ai seo tools"
+   ],
+   "clicks": 3,
+   "impressions": 400,
+   "ctr": 0.0075,
+   "position": 12.1
+  },
+  {
+   "keys": [
+    "keyword strike zone"
+   ],
+   "clicks": 0,
+   "impressions": 150,
+   "ctr": 0.0,
+   "position": 18.0
+  },
+  {
+   "keys": [
+    "random long tail"
+   ],
+   "clicks": 0,
+   "impressions": 20,
+   "ctr": 0.0,
+   "position": 35.4
+  }
+ ],
+ "responseAggregationType": "byProperty"
+}
