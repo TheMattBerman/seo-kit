@@ -438,7 +438,7 @@ _dfs_gads_throttle() {
 #   interpolation). It is wrapped into the [task] array DataForSEO expects.
 # Prints the full response on success. On failure prints a human message to
 # stderr and returns: 2 no creds / cap reached, 3 API or task error, 4 auth,
-# 5 balance, 97 offline miss.
+# 5 balance, 6 every keyword was filtered out (Google Ads rules), 97 offline miss.
 dfs_post() {
   local endpoint="$1" task="$2" ws cache_key cache_file ttl_h rc=0
   dfs_has_creds || { seo_log "needs DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD (see SETUP.md)"; return 2; }
@@ -449,7 +449,7 @@ dfs_post() {
     */keywords_data/google_ads/*)
       task=$(printf '%s' "$task" | _dfs_clean_gads_keywords)
       if printf '%s' "$task" | jq -e 'has("keywords") and (.keywords | length) == 0' >/dev/null; then
-        seo_log "no valid keywords left for $endpoint after filtering"; return 3
+        seo_log "no valid keywords left for $endpoint after filtering"; return 6
       fi ;;
   esac
 

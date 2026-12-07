@@ -1,220 +1,144 @@
 #!/usr/bin/env bash
-# seo-research.sh — DataForSEO SERP + PAA + volume + related keywords for a target keyword
-# Usage: seo-research.sh "target keyword" [--location 2840] [--json] [--lang en]
-#
-# If DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD are set, uses DataForSEO API.
-# Otherwise, outputs empty sections with a fallback note.
-#
-# DataForSEO location codes: 2840 = United States, 2826 = United Kingdom, 2036 = Australia
+# seo-research.sh: SERP, People Also Ask, volume and related keywords for one
+# target keyword, from DataForSEO. Without credentials it prints a fallback
+# plan for the agent's web search tool and exits 0 (documented degrade).
 
-KEYWORD=""
-LOCATION="2840"
-LANG="en"
-JSON_MODE=false
-DFS_API="https://api.dataforseo.com/v3"
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$SCRIPT_DIR/lib/seo-common.sh" ]; then
+  # shellcheck source=../../../lib/seo-common.sh
+  . "$SCRIPT_DIR/lib/seo-common.sh"
+else
+  # shellcheck source=../../../lib/seo-common.sh
+  . "$SCRIPT_DIR/../../../lib/seo-common.sh"
+fi
 
-# Parse arguments
-while [[ $# -gt 0 ]]; do
+usage() {
+  cat <<'USAGE'
+Usage: seo-research.sh "target keyword" [options]
+
+Options:
+  --location-code N   DataForSEO location (default 2840 = United States;
+                      2826 = United Kingdom, 2036 = Australia)
+  --language CODE     Language code (default en)
+  --paa-depth N       Expand People Also Ask N levels (0-4, default 0 = no
+                      extra cost)
+  --no-cache          Bypass the 24h response cache
+  --json              Machine-readable output
+  -h, --help          Show this help
+
+Needs DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD for live data (3 calls, roughly
+$0.08-0.2). Without them, prints a web-search fallback plan and exits 0.
+USAGE
+}
+
+KEYWORD="" LOCATION_CODE=2840 LANGUAGE=en PAA_DEPTH=0 JSON_MODE=0
+while [ $# -gt 0 ]; do
   case "$1" in
-    --location) LOCATION="$2"; shift 2 ;;
-    --lang)     LANG="$2"; shift 2 ;;
-    --json)     JSON_MODE=true; shift ;;
-    *)          [[ -z "$KEYWORD" ]] && KEYWORD="$1"; shift ;;
+    --location-code|--location) seo_need_value "$1" $#; LOCATION_CODE="$2"; shift 2 ;;
+    --language|--lang) seo_need_value "$1" $#; LANGUAGE="$2"; shift 2 ;;
+    --paa-depth) seo_need_value "$1" $#; PAA_DEPTH="$2"; shift 2 ;;
+    --no-cache) export SEO_KIT_NO_CACHE=1; shift ;;
+    --json) JSON_MODE=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    --) shift; [ $# -gt 0 ] && { KEYWORD="$1"; shift; } ;;
+    -*) seo_log "Unknown option: $1"; usage >&2; exit 2 ;;
+    *)
+      [ -z "$KEYWORD" ] || seo_die "only one keyword per run (got '$KEYWORD' and '$1'); quote multi-word keywords" 2
+      KEYWORD="$1"; shift ;;
   esac
 done
 
-if [[ -z "$KEYWORD" ]]; then
-  echo "Usage: seo-research.sh \"target keyword\" [--location 2840] [--json] [--lang en]" >&2
-  exit 1
-fi
+[ -n "$KEYWORD" ] || { usage >&2; exit 2; }
+seo_is_uint "$LOCATION_CODE" || seo_die "--location-code must be a number" 2
+case "$PAA_DEPTH" in 0|1|2|3|4) ;; *) seo_die "--paa-depth must be 0-4" 2 ;; esac
+require_bin jq python3
+seo_load_env
 
-# Check for DataForSEO credentials
-HAS_DFS=false
-if [[ -n "$DATAFORSEO_LOGIN" && -n "$DATAFORSEO_PASSWORD" ]]; then
-  HAS_DFS=true
-fi
-
-SLUG=$(echo "$KEYWORD" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-//;s/-$//')
 TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-if ! $HAS_DFS; then
-  # Fallback output — no credentials
-  if $JSON_MODE; then
-    cat <<EOF
-{
-  "keyword": "$KEYWORD",
-  "timestamp": "$TIMESTAMP",
-  "data_source": "none",
-  "note": "DataForSEO credentials not configured. Set DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD to enable live data. Falling back to web_search for SERP analysis.",
-  "serp_results": [],
-  "paa_questions": [],
-  "search_volume": null,
-  "competition": null,
-  "related_keywords": []
-}
-EOF
+if ! dfs_has_creds; then
+  if [ "$JSON_MODE" = "1" ]; then
+    jq -n --arg k "$KEYWORD" --arg t "$TIMESTAMP" '{
+      keyword: $k, timestamp: $t, data_source: "none",
+      note: "needs DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD for live data. Use your agent web search tool for SERP analysis instead.",
+      serp_results: [], paa_questions: [], featured_snippet: null, ai_overview: {present: null, references: []},
+      search_volume: null, competition: null, competition_index: null, cpc: null, related_keywords: []}'
   else
     echo "=== SEO Research: $KEYWORD ==="
+    echo "Data source: none (needs DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD for live data)"
     echo ""
-    echo "Data source: NOT CONFIGURED"
-    echo "Note: DataForSEO credentials not found."
-    echo "Set DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD to enable live SERP data."
-    echo ""
-    echo "Fallback: Use web_search tool for SERP analysis."
-    echo "  - Search: \"$KEYWORD\""
-    echo "  - Look for top 5-10 organic results"
+    echo "Fallback with your agent's web search tool:"
+    echo "  - Search: $KEYWORD"
+    echo "  - Capture the top 5-10 organic results (title, URL, format, angle)"
     echo "  - Capture People Also Ask questions"
-    echo "  - Note Featured Snippet format and AI Overview presence"
+    echo "  - Note featured snippet format and whether an AI Overview appears"
   fi
   exit 0
 fi
 
-# --- DataForSEO API calls ---
+COMMON=$(jq -cn --arg l "$LANGUAGE" --argjson loc "$LOCATION_CODE" '{language_code: $l, location_code: $loc}')
 
-DFS_AUTH="-u \"$DATAFORSEO_LOGIN:$DATAFORSEO_PASSWORD\""
+SERP_TASK=$(printf '%s' "$COMMON" | jq -c --arg k "$KEYWORD" --argjson d "$PAA_DEPTH" \
+  '. + {keyword: $k, depth: 10} + (if $d > 0 then {people_also_ask_click_depth: $d} else {} end)')
+SERP=$(dfs_post /v3/serp/google/organic/live/advanced "$SERP_TASK")
 
-# 1. SERP results (organic, live)
-SERP_PAYLOAD=$(cat <<EOF
-[{
-  "keyword": "$KEYWORD",
-  "location_code": $LOCATION,
-  "language_code": "$LANG",
-  "depth": 10
-}]
-EOF
-)
-
-SERP_RESPONSE=$(curl -s \
-  -u "$DATAFORSEO_LOGIN:$DATAFORSEO_PASSWORD" \
-  -X POST "$DFS_API/serp/google/organic/live/advanced" \
-  -H "Content-Type: application/json" \
-  -d "$SERP_PAYLOAD" 2>/dev/null)
-
-# 2. Search volume
-VOLUME_PAYLOAD=$(cat <<EOF
-[{
-  "keywords": ["$KEYWORD"],
-  "location_code": $LOCATION,
-  "language_code": "$LANG"
-}]
-EOF
-)
-
-VOLUME_RESPONSE=$(curl -s \
-  -u "$DATAFORSEO_LOGIN:$DATAFORSEO_PASSWORD" \
-  -X POST "$DFS_API/keywords_data/google_ads/search_volume/live" \
-  -H "Content-Type: application/json" \
-  -d "$VOLUME_PAYLOAD" 2>/dev/null)
-
-# 3. Related keywords
-RELATED_PAYLOAD=$(cat <<EOF
-[{
-  "keywords": ["$KEYWORD"],
-  "location_code": $LOCATION,
-  "language_code": "$LANG"
-}]
-EOF
-)
-
-RELATED_RESPONSE=$(curl -s \
-  -u "$DATAFORSEO_LOGIN:$DATAFORSEO_PASSWORD" \
-  -X POST "$DFS_API/keywords_data/google_ads/keywords_for_keywords/live" \
-  -H "Content-Type: application/json" \
-  -d "$RELATED_PAYLOAD" 2>/dev/null)
-
-# Parse with jq
-SERP_ITEMS=$(echo "$SERP_RESPONSE" | jq -r '
-  .tasks[0].result[0].items // [] |
-  map(select(.type == "organic")) |
-  .[:10] |
-  map({
-    position: .rank_absolute,
-    title: .title,
-    url: .url,
-    description: .description,
-    domain: .domain
-  })
-' 2>/dev/null || echo "[]")
-
-PAA_QUESTIONS=$(echo "$SERP_RESPONSE" | jq -r '
-  .tasks[0].result[0].items // [] |
-  map(select(.type == "people_also_ask")) |
-  .[0].items // [] |
-  map(.title // .question)
-' 2>/dev/null || echo "[]")
-
-SEARCH_VOLUME=$(echo "$VOLUME_RESPONSE" | jq -r '
-  .tasks[0].result[0].search_volume // null
-' 2>/dev/null || echo "null")
-
-COMPETITION=$(echo "$VOLUME_RESPONSE" | jq -r '
-  .tasks[0].result[0].competition // null
-' 2>/dev/null || echo "null")
-
-RELATED_KW=$(echo "$RELATED_RESPONSE" | jq -r '
-  .tasks[0].result // [] |
-  map({keyword: .keyword, search_volume: .search_volume}) |
-  sort_by(-.search_volume) |
-  .[:20]
-' 2>/dev/null || echo "[]")
-
-if $JSON_MODE; then
-  jq -n \
-    --arg keyword "$KEYWORD" \
-    --arg timestamp "$TIMESTAMP" \
-    --arg location "$LOCATION" \
-    --argjson serp "$SERP_ITEMS" \
-    --argjson paa "$PAA_QUESTIONS" \
-    --argjson volume "$SEARCH_VOLUME" \
-    --argjson competition "$COMPETITION" \
-    --argjson related "$RELATED_KW" \
-    '{
-      keyword: $keyword,
-      timestamp: $timestamp,
-      location_code: $location,
-      data_source: "dataforseo_live",
-      serp_results: $serp,
-      paa_questions: $paa,
-      search_volume: $volume,
-      competition: $competition,
-      related_keywords: $related
-    }'
+KW_TASK=$(printf '%s' "$COMMON" | jq -c --arg k "$KEYWORD" '. + {keywords: [$k]}')
+NOTES='[]'
+rc=0; VOLUME=$(dfs_post /v3/keywords_data/google_ads/search_volume/live "$KW_TASK") || rc=$?
+if [ "$rc" = "6" ]; then
+  VOLUME='{}'; RELATED='{}'
+  NOTES='["Keyword has characters Google Ads data does not accept (quotes, symbols, emoji) or is over 80 chars / 10 words: volume and related keywords skipped. SERP data is still live."]'
+elif [ "$rc" != "0" ]; then
+  exit "$rc"
 else
-  echo "=== SEO Research: $KEYWORD ==="
-  echo "Data source: DataForSEO (live)"
-  echo "Timestamp: $TIMESTAMP"
-  echo "Location: $LOCATION"
-  echo ""
-
-  echo "--- SERP Results (Top 10) ---"
-  echo "$SERP_ITEMS" | jq -r '.[] | "\(.position). \(.title)\n   \(.url)\n   \(.description // "(no description)")\n"' 2>/dev/null || echo "No organic results found."
-
-  echo ""
-  echo "--- People Also Ask ---"
-  PAA_COUNT=$(echo "$PAA_QUESTIONS" | jq 'length' 2>/dev/null || echo 0)
-  if [[ "$PAA_COUNT" -gt 0 ]]; then
-    echo "$PAA_QUESTIONS" | jq -r '.[] | "- \(.)"' 2>/dev/null
-  else
-    echo "No PAA questions captured."
-  fi
-
-  echo ""
-  echo "--- Search Data ---"
-  echo "Monthly search volume: ${SEARCH_VOLUME:-unknown}"
-  echo "Competition score:     ${COMPETITION:-unknown}"
-
-  echo ""
-  echo "--- Related Keywords (top 20 by volume) ---"
-  echo "$RELATED_KW" | jq -r '.[] | "\(.keyword) (\(.search_volume // "?") searches/mo)"' 2>/dev/null || echo "No related keywords found."
-
-  echo ""
-  echo "--- Research Summary ---"
-  SERP_COUNT=$(echo "$SERP_ITEMS" | jq 'length' 2>/dev/null || echo 0)
-  RELATED_COUNT=$(echo "$RELATED_KW" | jq 'length' 2>/dev/null || echo 0)
-  echo "SERP results: $SERP_COUNT"
-  echo "PAA questions: $PAA_COUNT"
-  echo "Related keywords: $RELATED_COUNT"
-  echo ""
-  echo "Next step: Feed this data into SEO Forge for content creation."
-  echo "  /seo-forge \"$KEYWORD\""
+  RELATED=$(dfs_post /v3/keywords_data/google_ads/keywords_for_keywords/live "$KW_TASK")
 fi
+
+RESULT=$(jq -n --arg k "$KEYWORD" --arg t "$TIMESTAMP" --argjson loc "$LOCATION_CODE" --arg lang "$LANGUAGE" \
+  --argjson serp "$SERP" --argjson vol "$VOLUME" --argjson rel "$RELATED" --argjson notes "$NOTES" '
+  ($serp.tasks[0].result[0].items // []) as $items
+  | ($vol.tasks[0].result[0] // {}) as $v
+  | {
+    keyword: $k, timestamp: $t, location_code: $loc, language_code: $lang,
+    data_source: "dataforseo_live", notices: $notes,
+    serp_results: [ $items[] | select(.type == "organic") | {position: .rank_absolute, title, url, description, domain} ][0:10],
+    paa_questions: [ $items[] | select(.type == "people_also_ask") | .items[]? | .title // empty ],
+    featured_snippet: ([ $items[] | select(.type == "featured_snippet") | {url, title, domain} ] | first // null),
+    ai_overview: {
+      present: any($items[]; .type == "ai_overview"),
+      references: [ $items[] | select(.type == "ai_overview") | .references[]? | .url ] },
+    serp_features: ($serp.tasks[0].result[0].item_types // []),
+    search_volume: ($v.search_volume // null),
+    competition: ($v.competition // null),
+    competition_index: ($v.competition_index // null),
+    cpc: ($v.cpc // null),
+    related_keywords: ([ ($rel.tasks[0].result // [])[] | {keyword, search_volume, competition} ]
+      | sort_by(-(.search_volume // 0)) | .[0:20])
+  }')
+
+if [ "$JSON_MODE" = "1" ]; then
+  printf '%s\n' "$RESULT" | jq .
+  exit 0
+fi
+
+echo "=== SEO Research: $KEYWORD ==="
+echo "Data source: DataForSEO (live)   location: $LOCATION_CODE   language: $LANGUAGE"
+echo ""
+echo "--- SERP (top 10 organic) ---"
+printf '%s' "$RESULT" | jq -r '.serp_results[] | "\(.position). \(.title)\n   \(.url)\n   \(.description // "(no description)")\n"'
+echo "--- SERP features ---"
+printf '%s' "$RESULT" | jq -r '"Featured snippet: \(.featured_snippet.url // "none")",
+  "AI Overview: \(if .ai_overview.present then "yes (cites \(.ai_overview.references | length) URLs)" else "no" end)",
+  "Features: \(.serp_features | join(", "))"'
+echo ""
+echo "--- People Also Ask ---"
+printf '%s' "$RESULT" | jq -r 'if (.paa_questions | length) == 0 then "none captured" else .paa_questions[] | "- \(.)" end'
+echo ""
+echo "--- Search data ---"
+printf '%s' "$RESULT" | jq -r '"Monthly volume: \(.search_volume // "unknown")",
+  "Competition (paid): \(.competition // "unknown") (index \(.competition_index // "?"))",
+  "CPC: \(.cpc // "?")"'
+echo ""
+echo "--- Related keywords ---"
+printf '%s' "$RESULT" | jq -r '.related_keywords[] | "\(.keyword) (\(.search_volume // "?")/mo)"'
