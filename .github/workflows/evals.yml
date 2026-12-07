@@ -1,0 +1,40 @@
+name: evals
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-latest ships /bin/bash 3.2, so the suite also covers bash 3.2.
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install jq and shellcheck (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y jq shellcheck
+
+      - name: Install jq and shellcheck (macOS)
+        if: runner.os == 'macOS'
+        run: brew install jq shellcheck
+
+      - name: Use the system bash 3.2 on macOS
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bash32"
+          ln -sf /bin/bash "$RUNNER_TEMP/bash32/bash"
+          echo "$RUNNER_TEMP/bash32" >> "$GITHUB_PATH"
+
+      - name: Versions
+        run: bash --version | head -1; jq --version; python3 --version; shellcheck --version | head -2
+
+      - name: Offline eval suite (no network, no secrets)
+        run: ./evals/run.sh

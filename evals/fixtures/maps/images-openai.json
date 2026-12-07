@@ -1,0 +1,9 @@
+{
+ "routes": [
+  {
+   "method": "POST",
+   "url": "https://api.openai.com/v1/images/generations",
+   "file": "images/openai_b64.json"
+  }
+ ]
+}

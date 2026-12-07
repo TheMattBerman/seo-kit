@@ -1,0 +1,61 @@
+{
+ "version": "0.1.20251201",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0.9 sec.",
+ "cost": 0.002,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "12070000-0000-0000-0000-000000000001",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0.8 sec.",
+   "cost": 0.002,
+   "result_count": 1,
+   "path": [
+    "v3"
+   ],
+   "data": {
+    "api": "fixture"
+   },
+   "result": [
+    {
+     "keyword": "\"Acme\" -site:acme.com",
+     "type": "organic",
+     "items_count": 3,
+     "items": [
+      {
+       "type": "organic",
+       "rank_group": 1,
+       "rank_absolute": 1,
+       "domain": "linked.example",
+       "title": "Acme review",
+       "url": "https://linked.example/post",
+       "description": "Acme is great"
+      },
+      {
+       "type": "organic",
+       "rank_group": 2,
+       "rank_absolute": 2,
+       "domain": "unlinked.example",
+       "title": "Tools roundup mentioning Acme",
+       "url": "https://unlinked.example/roundup",
+       "description": "Acme and others"
+      },
+      {
+       "type": "organic",
+       "rank_group": 3,
+       "rank_absolute": 3,
+       "domain": "down.example",
+       "title": "Acme forum",
+       "url": "https://down.example/page",
+       "description": "Acme thread"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

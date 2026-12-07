@@ -1,0 +1,13 @@
+{
+ "routes": [
+  {
+   "method": "POST",
+   "url_regex": "^https://api\\.replicate\\.com/v1/models/.+/predictions$",
+   "file": "images/replicate_succeeded.json"
+  },
+  {
+   "url": "https://replicate.delivery/fx/out.png",
+   "file": "images/pixel.png"
+  }
+ ]
+}

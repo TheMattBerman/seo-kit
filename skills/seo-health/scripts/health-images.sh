@@ -1,88 +1,120 @@
 #!/usr/bin/env bash
-# health-images.sh — Image optimization audit
-set -e
+# health-images.sh: image SEO/performance audit across your top pages.
+# Missing alt text and dimensions, lazy-loading mistakes, heavy PNGs.
 
-DOMAIN="${1:?Usage: health-images.sh <domain> [--pages 10]}"
-PAGES="${3:-10}"
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$SCRIPT_DIR/lib/seo-common.sh" ]; then
+  # shellcheck source=../../../lib/seo-common.sh
+  . "$SCRIPT_DIR/lib/seo-common.sh"
+else
+  # shellcheck source=../../../lib/seo-common.sh
+  . "$SCRIPT_DIR/../../../lib/seo-common.sh"
+fi
 
-echo "🖼️ Image Optimization Audit: $DOMAIN"
-echo "======================================"
+usage() {
+  cat <<'USAGE'
+Usage: health-images.sh DOMAIN [options]
 
-# Get top pages from sitemap
-SITEMAP="https://${DOMAIN}/sitemap.xml"
-URLS=$(curl -s -A "Mozilla/5.0 (compatible; SEOKit/1.0)"L "$SITEMAP" 2>/dev/null | grep -oP '<loc>\K[^<]+' | head -"$PAGES")
+  --pages N         Pages to check from the sitemap (default 10)
+  --sitemap URL     Sitemap or index (default https://DOMAIN/sitemap.xml)
+  --min-bytes N     Flag PNG/BMP/TIFF images above this size (default 102400)
+  --json            Machine-readable output
 
-[[ -z "$URLS" ]] && { echo "No sitemap found. Checking homepage only."; URLS="https://${DOMAIN}"; }
+Rules:
+  - alt attribute missing -> flagged (alt="" is fine for decorative images)
+  - width/height missing -> layout shift (CLS) risk
+  - loading="lazy" on the FIRST image -> error: it is probably the LCP image
+  - images after the first two without loading="lazy" -> suggestion
+  - PNG/BMP/TIFF over --min-bytes -> consider WebP/AVIF (small logos are fine)
+Writes: $SEO_KIT_WORKSPACE/seo/health/images-<date>.json
+USAGE
+}
 
-TOTAL_IMAGES=0
-MISSING_ALT=0
-OVERSIZED=0
-WRONG_FORMAT=0
-MISSING_DIMENSIONS=0
-MISSING_LAZY=0
+DOMAIN="" PAGES=10 SITEMAP="" MIN_BYTES=102400 JSON_MODE=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --pages) seo_need_value "$1" $#; PAGES="$2"; shift 2 ;;
+    --sitemap) seo_need_value "$1" $#; SITEMAP="$2"; shift 2 ;;
+    --min-bytes) seo_need_value "$1" $#; MIN_BYTES="$2"; shift 2 ;;
+    --json) JSON_MODE=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    -*) seo_log "Unknown option: $1"; usage >&2; exit 2 ;;
+    *) [ -z "$DOMAIN" ] || seo_die "one domain per run" 2; DOMAIN="$1"; shift ;;
+  esac
+done
+[ -n "$DOMAIN" ] || { usage >&2; exit 2; }
+seo_is_uint "$PAGES" && seo_is_uint "$MIN_BYTES" || seo_die "--pages and --min-bytes must be whole numbers" 2
+require_bin jq python3
+seo_load_env
+WS=$(seo_workspace)
+DOMAIN=$(seo_domain "$DOMAIN")
+SITEMAP="${SITEMAP:-https://$DOMAIN/sitemap.xml}"
+seo_mktemp_dir
+export SEO_KIT_MAX_REQUESTS=$(( PAGES * 25 + 20 )) SEO_KIT_REQ_COUNT_FILE="$SEO_TMP/requests"
 
+rc=0; seo_sitemap_urls "$SITEMAP" "$PAGES" 10 > "$SEO_TMP/urls" || rc=$?
+[ "$rc" = "97" ] && exit 97
+if [ "$rc" != "0" ] || [ ! -s "$SEO_TMP/urls" ]; then
+  seo_log "No usable sitemap at $SITEMAP. Checking the homepage only."
+  echo "https://$DOMAIN/" > "$SEO_TMP/urls"
+fi
+
+: > "$SEO_TMP/pages.jsonl"
 while IFS= read -r PAGE; do
-  [[ -z "$PAGE" ]] && continue
-  SLUG=$(echo "$PAGE" | sed "s|https://${DOMAIN}||")
-  [[ -z "$SLUG" ]] && SLUG="/"
-  
-  BODY=$(curl -s -A "Mozilla/5.0 (compatible; SEOKit/1.0)"L --max-time 10 "$PAGE" 2>/dev/null)
-  
-  # Find all images
-  IMAGES=$(echo "$BODY" | grep -oP '<img[^>]+>' | head -20)
-  IMG_COUNT=$(echo "$IMAGES" | grep -c '<img' 2>/dev/null || echo 0)
-  
-  PAGE_MISSING_ALT=0
-  PAGE_MISSING_DIM=0
-  
-  while IFS= read -r IMG; do
-    [[ -z "$IMG" ]] && continue
-    TOTAL_IMAGES=$((TOTAL_IMAGES + 1))
-    
-    # Check alt text
-    ALT=$(echo "$IMG" | grep -oP 'alt="\K[^"]*' || true)
-    if [[ -z "$ALT" || "$ALT" == " " ]]; then
-      PAGE_MISSING_ALT=$((PAGE_MISSING_ALT + 1))
-      MISSING_ALT=$((MISSING_ALT + 1))
-    fi
-    
-    # Check dimensions
-    WIDTH=$(echo "$IMG" | grep -oP 'width="\K[^"]*' || true)
-    HEIGHT=$(echo "$IMG" | grep -oP 'height="\K[^"]*' || true)
-    if [[ -z "$WIDTH" || -z "$HEIGHT" ]]; then
-      MISSING_DIMENSIONS=$((MISSING_DIMENSIONS + 1))
-    fi
-    
-    # Check format
-    SRC=$(echo "$IMG" | grep -oP 'src="\K[^"]*' || true)
-    if echo "$SRC" | grep -qiE '\.(png|bmp|tiff)(\?|$)'; then
-      WRONG_FORMAT=$((WRONG_FORMAT + 1))
-    fi
-    
-    # Check lazy loading
-    if ! echo "$IMG" | grep -q 'loading="lazy"'; then
-      MISSING_LAZY=$((MISSING_LAZY + 1))
-    fi
-    
-  done <<< "$IMAGES"
-  
-  if [[ "$PAGE_MISSING_ALT" -gt 0 ]]; then
-    echo "  ⚠️ $SLUG: $IMG_COUNT images, $PAGE_MISSING_ALT missing alt text"
-  else
-    echo "  ✅ $SLUG: $IMG_COUNT images OK"
-  fi
-  
-done <<< "$URLS"
+  [ -n "$PAGE" ] || continue
+  rc=0; seo_crawl "$PAGE" "$SEO_TMP/body" "$SEO_TMP/meta" || rc=$?
+  [ "$rc" = "97" ] && exit 97
+  [ "$rc" = "0" ] && [ "$(jq -r .status "$SEO_TMP/meta")" = "200" ] || {
+    jq -cn --arg p "$PAGE" '{page: $p, fetched: false, images: []}' >> "$SEO_TMP/pages.jsonl"; continue; }
+  BASE=$(jq -r .effective_url "$SEO_TMP/meta")
+  seo_py html_extract.py imgs "$SEO_TMP/body" > "$SEO_TMP/imgs"
+  # size check only for raster formats that usually have a better modern option
+  : > "$SEO_TMP/sizes"
+  jq -r '.[] | .src' "$SEO_TMP/imgs" | while IFS= read -r SRC; do
+    case "$(printf '%s' "$SRC" | tr 'A-Z' 'a-z' | sed 's/[?#].*$//')" in
+      *.png|*.bmp|*.tif|*.tiff) ;;
+      *) continue ;;
+    esac
+    ABS=$(python3 -I -c 'import sys,urllib.parse as u; print(u.urljoin(sys.argv[1], sys.argv[2]))' "$BASE" "$SRC")
+    r=0; seo_crawl -I "$ABS" "$SEO_TMP/hb" "$SEO_TMP/hm" || r=$?
+    [ "$r" = "97" ] && exit 97
+    [ "$r" = "0" ] || continue
+    jq -c --arg s "$SRC" '{src: $s, bytes: (.content_length // null | if type == "string" then tonumber? else . end)}' "$SEO_TMP/hm" >> "$SEO_TMP/sizes"
+  done
+  jq -cn --arg p "$PAGE" --slurpfile imgs "$SEO_TMP/imgs" --slurpfile sizes "$SEO_TMP/sizes" --argjson min "$MIN_BYTES" '
+    ($sizes | map({(.src): .bytes}) | add // {}) as $sz
+    | ($imgs[0]) as $list
+    | {page: $p, fetched: true,
+       images: [ $list | to_entries[] | .key as $i | .value as $im
+         | ($sz[$im.src] // null) as $b
+         | $im + {index: $i, bytes: $b, issues: (
+             (if $im.alt == null then ["missing alt"] else [] end)
+             + (if ($im.width == null or $im.height == null) then ["missing width/height"] else [] end)
+             + (if $i == 0 and $im.loading == "lazy" then ["lazy-loaded first image (likely LCP): remove loading=lazy"] else [] end)
+             + (if $i >= 2 and $im.loading != "lazy" then ["below-the-fold candidate: add loading=lazy"] else [] end)
+             + (if $b != null and $b > $min then ["heavy \($b) bytes PNG/BMP/TIFF: consider WebP/AVIF"] else [] end))} ]}' \
+    >> "$SEO_TMP/pages.jsonl"
+done < "$SEO_TMP/urls"
 
-echo ""
-echo "======================================"
-echo "📊 Summary:"
-echo "  Total images checked: $TOTAL_IMAGES"
-echo "  Missing alt text: $MISSING_ALT"
-echo "  Missing dimensions (causes CLS): $MISSING_DIMENSIONS"  
-echo "  Wrong format (should be WebP/AVIF): $WRONG_FORMAT"
-echo "  Missing lazy loading: $MISSING_LAZY"
+RESULT=$(jq -s --arg d "$DOMAIN" --arg date "$(seo_today)" '
+  def count(f): [.[].images[] | select(.issues | any(f))] | length;
+  {date: $date, domain: $d,
+   pages: map({page, fetched, image_count: (.images | length), images}),
+   summary: {
+     pages_checked: length,
+     total_images: ([.[].images | length] | add // 0),
+     missing_alt: count(. == "missing alt"),
+     missing_dimensions: count(. == "missing width/height"),
+     lazy_lcp: count(startswith("lazy-loaded first image")),
+     missing_lazy: count(startswith("below-the-fold")),
+     heavy_legacy_format: count(startswith("heavy "))}}' "$SEO_TMP/pages.jsonl")
+seo_write_json "$RESULT" "$WS/seo/health/images-$(seo_today).json"
 
-# Save snapshot
-mkdir -p workspace/seo/health 2>/dev/null || true
-echo "{\"date\":\"$(date +%Y-%m-%d)\",\"domain\":\"${DOMAIN}\",\"total\":${TOTAL_IMAGES},\"missing_alt\":${MISSING_ALT},\"missing_dimensions\":${MISSING_DIMENSIONS},\"wrong_format\":${WRONG_FORMAT},\"missing_lazy\":${MISSING_LAZY}}" > "workspace/seo/health/images-$(date +%Y-%m-%d).json" 2>/dev/null || true
+if [ "$JSON_MODE" = "1" ]; then printf '%s\n' "$RESULT" | jq .; exit 0; fi
+echo "Image audit: $DOMAIN"
+printf '%s' "$RESULT" | jq -r '
+  (.pages[] | "  \(.page): \(.image_count) images\(if .fetched then "" else " (could not fetch)" end)",
+    (.images[] | select(.issues | length > 0) | "     \(.src): \(.issues | join("; "))")),
+  "", "Summary:", (.summary | to_entries[] | "  \(.key): \(.value)")'
+echo "  Snapshot: $WS/seo/health/images-$(seo_today).json"

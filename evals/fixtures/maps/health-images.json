@@ -1,0 +1,34 @@
+{
+ "routes": [
+  {
+   "url": "https://img.example/sitemap.xml",
+   "file": "html/images/sitemap.xml"
+  },
+  {
+   "url": "https://img.example/p1",
+   "file": "html/images/p1.html"
+  },
+  {
+   "url": "https://img.example/p2",
+   "file": "html/images/p2.html"
+  },
+  {
+   "url": "https://img.example/chart.png",
+   "status": 200,
+   "body": "",
+   "headers": {
+    "content-length": "250000",
+    "content-type": "image/png"
+   }
+  },
+  {
+   "url": "https://img.example/logo.png",
+   "status": 200,
+   "body": "",
+   "headers": {
+    "content-length": "4000",
+    "content-type": "image/png"
+   }
+  }
+ ]
+}

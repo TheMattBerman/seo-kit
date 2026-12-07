@@ -1,0 +1,52 @@
+{
+ "version": "0.1.20251201",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0.9 sec.",
+ "cost": 0.002,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "12070000-0000-0000-0000-000000000001",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0.8 sec.",
+   "cost": 0.002,
+   "result_count": 1,
+   "path": [
+    "v3"
+   ],
+   "data": {
+    "api": "fixture"
+   },
+   "result": [
+    {
+     "keyword": "seo best tools",
+     "type": "organic",
+     "items_count": 2,
+     "items": [
+      {
+       "type": "organic",
+       "rank_group": 1,
+       "rank_absolute": 1,
+       "domain": "lists.example",
+       "title": "Best SEO tools",
+       "url": "https://lists.example/best-seo-tools",
+       "description": "list"
+      },
+      {
+       "type": "organic",
+       "rank_group": 2,
+       "rank_absolute": 2,
+       "domain": "dir.example",
+       "title": "SEO directory",
+       "url": "https://dir.example/seo",
+       "description": "dir"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

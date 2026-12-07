@@ -1,0 +1,4 @@
+{"routes": [
+ {"method": "POST", "url_regex": "^https://searchconsole\\.googleapis\\.com/webmasters/v3/sites/[^/]+/searchAnalytics/query$", "body_contains": ["\"startDate\":\"2026-11-28\""], "file": "gsc/monitor_current.json"},
+ {"method": "POST", "url_regex": "^https://searchconsole\\.googleapis\\.com/webmasters/v3/sites/[^/]+/searchAnalytics/query$", "body_contains": ["\"startDate\":\"2026-11-21\""], "file": "gsc/monitor_previous.json"}
+]}

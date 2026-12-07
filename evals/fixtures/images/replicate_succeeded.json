@@ -1,0 +1,13 @@
+{
+ "id": "fx123",
+ "model": "google/nano-banana-2.1",
+ "version": "hidden",
+ "input": {},
+ "logs": "",
+ "error": null,
+ "urls": {
+  "get": "https://api.replicate.com/v1/predictions/fx123"
+ },
+ "status": "succeeded",
+ "output": "https://replicate.delivery/fx/out.png"
+}

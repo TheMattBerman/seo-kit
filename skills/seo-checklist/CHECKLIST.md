@@ -40,7 +40,7 @@ Image should be 1200x630px minimum.
 
 ## Schema Markup
 
-Add JSON-LD schema to every article. This is how you get rich results (FAQ dropdowns, how-to steps, star ratings in search).
+Add Article JSON-LD to every article. Structured data helps search engines and AI answers understand the page. It does not guarantee rich results: Google limits FAQ rich results to a small set of authoritative sites (mostly government and health) and retired HowTo rich results in 2023.
 
 ### Article Schema (Every Blog Post)
 ```json
@@ -68,7 +68,8 @@ Add JSON-LD schema to every article. This is how you get rich results (FAQ dropd
 }
 ```
 
-### FAQ Schema (When Article Has Q&A Sections)
+### FAQPage Schema (Optional, When the Article Has a Real Q&A Section)
+Optional. It helps AI answers parse the Q&A; don't expect FAQ dropdowns in Google for most sites.
 ```json
 {
   "@context": "https://schema.org",
@@ -86,7 +87,8 @@ Add JSON-LD schema to every article. This is how you get rich results (FAQ dropd
 }
 ```
 
-### HowTo Schema (Step-by-Step Guides)
+### HowTo Schema (Optional)
+Google no longer shows HowTo rich results. Add it only if another consumer of your markup uses it.
 ```json
 {
   "@context": "https://schema.org",
@@ -119,9 +121,9 @@ Add JSON-LD schema to every article. This is how you get rich results (FAQ dropd
 
 ---
 
-## llms.txt
+## llms.txt (Optional)
 
-This is the new standard for telling AI crawlers (ChatGPT, Perplexity, Claude) what your site is about. Like robots.txt but for LLMs.
+A proposed convention for giving LLM tools a plain-text map of your site. It's cheap to add, but adoption by AI crawlers is unproven, so do it after the basics above.
 
 Create a file at `yoursite.com/llms.txt`:
 
@@ -146,9 +148,7 @@ Brief description of your company, what you sell, who you serve.
 - Email: hello@yoursite.com
 ```
 
-**Why this matters:** When someone asks an AI "what's the best X," you want the AI to know you exist and what you do. llms.txt is how you feed that context directly.
-
-Also create `llms-full.txt` with more detailed content if you want AI to have deeper context about your expertise.
+**Why bother:** it takes ten minutes and may help tools that read it. Don't expect it to move rankings or AI citations on its own; clear, crawlable pages matter more.
 
 ---
 
@@ -168,7 +168,7 @@ Google ranks sites that demonstrate deep expertise on a topic higher than sites 
 - Target long-tail variations
 - Always link back to the hub page
 
-**Example structure:**
+**Example structure** (illustrative volumes; use your own discover/research data):
 ```
 Hub: "AI Marketing Automation" (2400 searches/month)
   Spoke: "AI Email Marketing Tools" (880/month)
@@ -231,7 +231,7 @@ Prevents duplicate content issues from URL parameters, trailing slashes, http vs
 - Compress all images (TinyPNG, Squoosh)
 - Use WebP or AVIF format
 - Add descriptive alt text with keywords where natural
-- Lazy load below-the-fold images
+- Lazy load below-the-fold images, but never the first (LCP) image
 - Specify width and height to prevent layout shift
 
 ### URL Structure

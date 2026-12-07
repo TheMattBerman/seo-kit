@@ -1,0 +1,41 @@
+{
+ "version": "0.1.20251201",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0.9 sec.",
+ "cost": 0.075,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "12070000-0000-0000-0000-000000000001",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0.8 sec.",
+   "cost": 0.075,
+   "result_count": 1,
+   "path": [
+    "v3"
+   ],
+   "data": {
+    "api": "fixture"
+   },
+   "result": [
+    {
+     "keyword": "best seo tools",
+     "spell": null,
+     "location_code": 2840,
+     "language_code": "en",
+     "search_partners": false,
+     "competition": "HIGH",
+     "competition_index": 100,
+     "search_volume": 6600,
+     "low_top_of_page_bid": null,
+     "high_top_of_page_bid": null,
+     "cpc": 14.2,
+     "monthly_searches": null
+    }
+   ]
+  }
+ ]
+}

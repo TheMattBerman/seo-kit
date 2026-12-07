@@ -1,0 +1,29 @@
+{
+ "routes": [
+  {
+   "method": "POST",
+   "url_regex": "^https://api\\.replicate\\.com/v1/models/.+/predictions$",
+   "status": 201,
+   "file": "images/replicate_processing.json"
+  },
+  {
+   "method": "GET",
+   "url": "https://api.replicate.com/v1/predictions/fx123",
+   "responses": [
+    {
+     "file": "images/replicate_processing.json"
+    },
+    {
+     "file": "images/replicate_processing.json"
+    },
+    {
+     "file": "images/replicate_succeeded.json"
+    }
+   ]
+  },
+  {
+   "url": "https://replicate.delivery/fx/out.png",
+   "file": "images/pixel.png"
+  }
+ ]
+}

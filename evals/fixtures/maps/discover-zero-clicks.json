@@ -1,0 +1,4 @@
+{"routes": [
+ {"method": "POST", "url_regex": "^https://searchconsole\\.googleapis\\.com/webmasters/v3/sites/[^/]+/searchAnalytics/query$", "file": "gsc/discover_zero_clicks.json"},
+ {"method": "POST", "url": "https://api.dataforseo.com/v3/keywords_data/google_ads/search_volume/live", "file": "dataforseo/search_volume.json"}
+]}

@@ -13,7 +13,7 @@
       "subtitle": "string or null — secondary text. e.g. '\"How AI Replaced 90 Minutes of Ads Manager\"'",
       "subtitle_font": "string — e.g. 'regular weight Inter, 50% opacity white, 24pt, sentence case'",
       "subtitle_position": "string — e.g. 'directly below headline with 16px gap'",
-      "byline": "string or null — source attribution. e.g. '\"bigplayers.co\" in small caps, bottom-right, 30% opacity'",
+      "byline": "string or null — source attribution. e.g. '\"yourbrand.com\" in small caps, bottom-right, 30% opacity'",
       "text_effects": {
         "shadow": "string or null — e.g. 'subtle black text shadow, 2px offset down-right, 12px gaussian blur'",
         "highlight": "string or null — e.g. 'headline word \"Never\" has accent color background highlight bar behind it'",

@@ -1,0 +1,13 @@
+{
+ "id": "fx123",
+ "model": "google/nano-banana-2.1",
+ "version": "hidden",
+ "input": {},
+ "logs": "",
+ "error": "E005: content flagged",
+ "urls": {
+  "get": "https://api.replicate.com/v1/predictions/fx123"
+ },
+ "status": "failed",
+ "output": null
+}

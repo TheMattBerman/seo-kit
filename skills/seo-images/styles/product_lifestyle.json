@@ -6,11 +6,11 @@
   "base_prompt": "hyper-realistic commercial product photograph of {product_description} styled in {scene_description}, {lighting_description}, shot on {camera_model}",
   "schema": {
     "product": {
-      "item": "string — exact product description with material and finish. e.g. 'matte black titanium Ridge wallet, slim profile, showing card slot texture'",
+      "item": "string — exact product description with material and finish. e.g. 'matte black titanium card wallet, slim profile, showing card slot texture'",
       "material": "string — surface finish detail. e.g. 'brushed titanium with subtle directional grain, fingerprint-free'",
       "color": "string — exact color with hex if known. e.g. 'matte black (#1A1A1A) with gunmetal grey hardware'",
       "size_reference": "string — what it's next to for scale. e.g. 'sitting next to an espresso cup for scale'",
-      "label_text": "string or null — any text on the product. e.g. '\"RIDGE\" debossed in small sans-serif on front plate'",
+      "label_text": "string or null — any text on the product. e.g. '\"<BRAND>\" debossed in small sans-serif on front plate'",
       "hero_angle": "string — which side faces camera. e.g. 'three-quarter front view, slight tilt to show thickness, card peeking out of top slot'"
     },
     "scene": {

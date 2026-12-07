@@ -1,121 +1,97 @@
 ---
 name: seo-links
-description: "Backlink acquisition engine. Mines competitor backlinks, finds unlinked brand mentions, discovers broken link opportunities, audits internal linking, and prospects resource pages. Turns link building from guesswork into a repeatable system."
-metadata:
-  openclaw:
-    version: "1.0"
-    author: "Matt Berman"
-    emoji: "🔗"
-    homepage: https://bigplayers.co
-    user-invocable: true
-    category: "seo"
-    requires:
-      env: []
-      tools: ["curl", "jq"]
-    optional_env:
-      - DATAFORSEO_LOGIN
-      - DATAFORSEO_PASSWORD
+description: "Backlink opportunity finder. Mines competitor backlinks, finds pages that mention your brand without linking, finds dead links on niche resource pages, audits internal linking, and prospects resource pages. The agent finds targets; you do the outreach."
 ---
 
-# SEO Links — Backlink Acquisition Engine
+# SEO Links: Backlink Opportunity Finder
 
-Content without backlinks is a prayer. This skill turns link building from a manual grind into a repeatable, agent-driven system.
+Content without links rarely ranks. This skill turns link building from a manual grind into a repeatable, agent-driven list of targets.
 
-Five scripts. Each one finds a different type of link opportunity. Run them weekly and you'll never run out of outreach targets.
+Five scripts. Each finds a different type of link opportunity. None of them sends email: the agent finds targets and drafts pitches, a human does the outreach.
+
+---
+
+## Requirements
+
+- `curl`, `jq`, `python3` (stdlib only), bash 3.2+.
+- `link-internal.sh` needs nothing else (it crawls your own sitemap).
+- The other four use DataForSEO (`DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD`):
+  - SERP calls (mentions, broken, prospect) are about a cent each.
+  - `link-mine.sh` uses the Backlinks API, which must be enabled on your DataForSEO account; it costs roughly $0.02 per request plus a fraction of a cent per row.
+- Without DataForSEO, every script except link-internal prints the search queries to run by hand with your agent's web search tool and exits 0.
+
+Crawlers honor robots.txt, wait between requests to the same host (`SEO_KIT_RATE_LIMIT_MS`, default 1000), and stop at a request cap.
 
 ---
 
 ## Scripts
 
-### 1. `link-mine.sh` — Competitor Backlink Mining
+Scripts live in this skill's `scripts/` folder. Each supports `--help` and `--json`.
 
-Pulls every site linking to your competitors. Finds the ones most likely to link to you.
+### 1. `link-mine.sh`: Competitor Backlink Mining
 
-**Usage:**
 ```bash
-bash skills/seo-links/scripts/link-mine.sh <competitor-domain> [--limit 50]
+scripts/link-mine.sh <competitor-domain> [--limit 50] [--min-rank 100] [--domain your-domain.com] [--json]
 ```
 
-**What it does:**
-- Pulls competitor's backlink profile via DataForSEO Backlinks API
-- Filters for dofollow links with Domain Rating > 20
-- Categorizes by type: resource pages, roundups, directories, editorial, guest posts
-- Cross-references against your existing backlinks (if you provide your domain)
-- Outputs prioritized list with: URL, anchor text, DR, page type, contact suggestion
+- Pulls the competitor's dofollow backlinks via the DataForSEO Backlinks API.
+- Filters by `--min-rank`, on DataForSEO's own 0-1000 domain rank scale (`dfs_rank`). This is not Ahrefs DR.
+- With `--domain`, makes one more call and lists `referring_domains_not_yours`: domains that link to the competitor but not to you. These are your best targets.
+- On an API error (for example, Backlinks not enabled on your plan) it prints the reason, the manual search queries, and exits 2.
 
-**Without DataForSEO:** Falls back to web search queries like `"competitor.com" + "resources"` and `"competitor.com" + "best tools"`. Less data but still finds resource pages and roundups.
+### 2. `link-mentions.sh`: Unlinked Brand Mentions
 
-### 2. `link-mentions.sh` — Unlinked Brand Mentions
-
-Finds pages that mention your brand/product but don't link to you. Easiest links to get — they already know you exist.
-
-**Usage:**
 ```bash
-bash skills/seo-links/scripts/link-mentions.sh <brand-name> <your-domain>
+scripts/link-mentions.sh <brand-name> <your-domain> [--depth 30] [--max-pages 20] [--json]
 ```
 
-**What it does:**
-- Searches web for brand name mentions excluding your own domain
-- Filters out pages that already link to you
-- Checks each result for actual brand mention vs false positive
-- Outputs list with: URL, mention context, contact suggestion, draft outreach snippet
+- Searches Google (DataForSEO SERP) for your brand, excluding your own site.
+- Fetches each result page and checks whether it actually links to your domain.
+- Outputs only the **unlinked** pages. Pages that couldn't be fetched are listed separately as `unverified`.
 
-**Outreach template:**
+Outreach template:
 "Hey, noticed you mentioned [brand] in [article]. Thanks for the shoutout! Would you mind adding a link so your readers can find us? Here's the URL: [link]"
 
-This converts at 15-25% because there's zero friction. They already wrote about you.
+These are usually the easiest links to get, because the author already knows you.
 
-### 3. `link-broken.sh` — Broken Link Building
+### 3. `link-broken.sh`: Broken Link Building
 
-Finds dead links on sites in your niche, then suggests your content as the replacement.
-
-**Usage:**
 ```bash
-bash skills/seo-links/scripts/link-broken.sh <niche-keyword> [--limit 30]
+scripts/link-broken.sh <niche-keyword> [--limit 10] [--links-per-page 20] [--max-requests 200] [--json]
 ```
 
-**What it does:**
-- Finds resource pages and roundups for your niche keyword
-- Crawls each page checking for 404/dead outbound links
-- Matches dead links to content you already have (or suggests content to create)
-- Outputs: page URL, dead link URL, your replacement URL, contact suggestion, draft pitch
+- Finds resource pages for your niche keyword.
+- Checks their outbound links.
+- Only HTTP 404 and 410 count as **dead**. Timeouts, 403, 429 and 5xx go to `unverified`: check those by hand before pitching.
+- `--max-requests` is a hard cap on requests to third-party sites.
 
-**Why this works:** You're doing them a favor by reporting broken links. The ask ("replace it with my link") is natural, not pushy.
+Then match each dead link to content you have (or should write) and pitch the replacement. You're doing the site owner a favor, so the ask is natural.
 
-### 4. `link-internal.sh` — Internal Link Audit
+### 4. `link-internal.sh`: Internal Link Audit
 
-Audits your own site's internal linking structure. Finds orphan pages, suggests cross-links, builds hub-and-spoke connections.
-
-**Usage:**
 ```bash
-bash skills/seo-links/scripts/link-internal.sh <your-domain> [--sitemap URL]
+scripts/link-internal.sh <your-domain> [--sitemap URL] [--max-pages 50] [--max-sitemaps 10] [--keep-query] [--json]
 ```
 
-**What it does:**
-- Crawls your sitemap (or top pages from GSC)
-- Maps internal link structure: which pages link to which
-- Identifies orphan pages (no internal links pointing to them)
-- Suggests new internal links based on keyword overlap between pages
-- Flags pages with thin internal linking (< 3 inbound internal links)
-- Outputs actionable list: "Add link from [Page A] to [Page B] with anchor text [keyword]"
+- Reads your sitemap (sitemap indexes are followed) and crawls up to `--max-pages` pages.
+- Normalizes URLs (scheme, host case, trailing slash, fragments, query strings unless `--keep-query`) and resolves relative links.
+- Reports **orphans** (no internal links from any other crawled page) and **thin** pages (1-2 inbound links). Self-links don't count.
+- A page can only get credit for links from pages that were crawled, so raise `--max-pages` on big sites.
 
-**Run this every time you publish a new article.** The agent should automatically check if any existing content should link to the new piece, and if the new piece should link to existing content.
+The agent then suggests specific links: "Add a link from [Page A] to [Page B] with anchor text [keyword]".
 
-### 5. `link-prospect.sh` — Resource Page Prospecting
+**Run this every time you publish.** Check which existing pages should link to the new piece, and which pages the new piece should link to.
 
-Finds pages that curate links in your niche — "best tools," "top resources," "ultimate guides" — and haven't listed you yet.
+### 5. `link-prospect.sh`: Resource Page Prospecting
 
-**Usage:**
 ```bash
-bash skills/seo-links/scripts/link-prospect.sh <niche-keyword> [--limit 20]
+scripts/link-prospect.sh <niche-keyword> [--limit 20] [--json]
 ```
 
-**What it does:**
-- Searches for resource pages using queries like: "[keyword] + resources", "[keyword] + best tools", "[keyword] + ultimate guide"
-- Filters for pages that actually curate external links (vs single-product pages)
-- Checks if you're already listed
-- Scores by Domain Rating and relevance
-- Outputs: URL, page type, DR, whether you're listed, draft pitch
+- Runs 5 SERP queries: best tools, resources list, top software, alternatives, ultimate guide.
+- Outputs the ranking pages (query, rank, title, URL, domain), deduplicated.
+
+The agent then opens the promising ones, checks whether you're already listed, and drafts a pitch.
 
 ---
 
@@ -129,14 +105,12 @@ Thursday:  link-broken.sh    → Find broken links, pitch replacements
 Friday:    link-prospect.sh  → Find resource pages, submit listings
 ```
 
-The agent handles discovery. You (or your team) handle outreach. 30 minutes a day gets you 10-20 new backlink opportunities per week.
+The agent handles discovery and drafts. You (or your team) handle outreach.
 
 ---
 
 ## How This Connects to the Loop
 
-The SEO Agent discovers keywords and monitors rankings. The SEO Forge writes content. SEO Links gets that content linked to.
-
-Without links, your content sits on page 3 waiting for a miracle. With links, the content the agent wrote last month gets the authority boost it needs to break into page 1.
+The SEO Agent discovers keywords and monitors rankings. SEO Forge writes the content. SEO Links gets that content linked to.
 
 The loop becomes: Discover → Write → Link → Monitor → Repeat.

@@ -1,0 +1,54 @@
+{
+ "rows": [
+  {
+   "keys": [
+    "seo agent",
+    "https://example.com/b"
+   ],
+   "clicks": 0,
+   "impressions": 45,
+   "ctr": 0.0,
+   "position": 30.0
+  },
+  {
+   "keys": [
+    "seo agent",
+    "https://example.com/a"
+   ],
+   "clicks": 11,
+   "impressions": 110,
+   "ctr": 0.1,
+   "position": 8.0
+  },
+  {
+   "keys": [
+    "keyword climber",
+    "https://example.com/c"
+   ],
+   "clicks": 1,
+   "impressions": 40,
+   "ctr": 0.025,
+   "position": 15.0
+  },
+  {
+   "keys": [
+    "keyword dropper",
+    "https://example.com/g"
+   ],
+   "clicks": 12,
+   "impressions": 70,
+   "ctr": 0.1714,
+   "position": 6.0
+  },
+  {
+   "keys": [
+    "lost query",
+    "https://example.com/d"
+   ],
+   "clicks": 2,
+   "impressions": 30,
+   "ctr": 0.0667,
+   "position": 11.0
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "routes": [
+  {
+   "url": "https://example.com/sitemap.xml",
+   "file": "html/internal/sitemap_index.xml"
+  },
+  {
+   "url": "https://example.com/sitemap-pages.xml",
+   "file": "html/internal/sitemap_pages.xml"
+  },
+  {
+   "url": "https://example.com/sitemap-posts.xml",
+   "file": "html/internal/sitemap_posts.xml"
+  },
+  {
+   "url": "https://example.com/",
+   "file": "html/internal/home.html"
+  },
+  {
+   "url": "https://example.com/about/",
+   "file": "html/internal/about.html"
+  },
+  {
+   "url": "https://example.com/orphan",
+   "file": "html/internal/orphan.html"
+  },
+  {
+   "url": "https://example.com/hub",
+   "file": "html/internal/hub.html"
+  },
+  {
+   "url_regex": "^https://example\\.com/p/[0-9]+$",
+   "file": "html/internal/post.html"
+  }
+ ]
+}

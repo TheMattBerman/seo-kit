@@ -1,0 +1,40 @@
+{
+ "version": "0.1.20251201",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0.9 sec.",
+ "cost": 0.0201,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "12070000-0000-0000-0000-000000000001",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0.8 sec.",
+   "cost": 0.0201,
+   "result_count": 1,
+   "path": [
+    "v3"
+   ],
+   "data": {
+    "api": "fixture"
+   },
+   "result": [
+    {
+     "target": "example.com",
+     "total_count": 1,
+     "items_count": 1,
+     "items": [
+      {
+       "type": "referring_domain",
+       "domain": "shared.io",
+       "rank": 150,
+       "backlinks": 3
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
