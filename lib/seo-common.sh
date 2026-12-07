@@ -2,7 +2,7 @@
 # seo-common.sh: shared helpers for every SEO Kit script.
 #
 # Sourced, never executed. Bash 3.2 compatible (macOS default): no associative
-# arrays, no mapfile, no GNU-only grep/date flags.
+# arrays, no array-reading builtins from bash 4, no GNU-only grep/date flags.
 #
 # Every network call in the kit goes through http_request() below, so the eval
 # suite can serve fixtures instead (SEO_KIT_OFFLINE=1). This file is the only

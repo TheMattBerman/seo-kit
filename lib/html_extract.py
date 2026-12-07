@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """html_extract.py: stdlib-only HTML / sitemap parsing for SEO Kit.
 
-Run with `python3 -I` (isolated mode). Replaces the old `grep -oP` parsing,
+Run with `python3 -I` (isolated mode). Replaces the old Perl-regex grep parsing,
 which needed GNU grep and broke on attribute order.
 
 Commands (all print JSON to stdout):
